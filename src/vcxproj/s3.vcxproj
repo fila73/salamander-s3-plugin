@@ -57,7 +57,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <ModuleDefinitionFile>$(S3SrcDir)s3.def</ModuleDefinitionFile>
-      <AdditionalDependencies>bcrypt.lib;winhttp.lib;ws2_32.lib;shlwapi.lib;comctl32.lib;comdlg32.lib;ole32.lib;shell32.lib;gdi32.lib;user32.lib;msimg32.lib;uxtheme.lib;dwmapi.lib;advapi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>crypt32.lib;bcrypt.lib;winhttp.lib;ws2_32.lib;shlwapi.lib;comctl32.lib;comdlg32.lib;ole32.lib;shell32.lib;gdi32.lib;user32.lib;msimg32.lib;uxtheme.lib;dwmapi.lib;advapi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <RandomizedBaseAddress>true</RandomizedBaseAddress>
       <TargetMachine>MachineX64</TargetMachine>

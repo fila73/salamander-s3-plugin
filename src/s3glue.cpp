@@ -7,6 +7,9 @@
 #include <cstdio>
 #include <cstring>
 #include <algorithm>
+#include <vector>
+#include <wincrypt.h>
+#pragma comment(lib, "crypt32.lib")
 
 CS3Connection S3Conn;
 S3Profile S3ActiveProfile;
@@ -190,6 +193,74 @@ bool S3EnsureConnected(HWND parent)
     return true;
 }
 
+// Secrets in the registry are protected with Windows DPAPI (current user, this machine), like the other plugins.
+static bool S3DpapiEncrypt(const std::string& plain, std::vector<BYTE>& out)
+{
+    if (plain.empty())
+        return false;
+    DATA_BLOB in{};
+    in.pbData = (BYTE*)plain.data();
+    in.cbData = (DWORD)plain.length();
+    DATA_BLOB res{};
+    if (!CryptProtectData(&in, L"S3 plugin secret", NULL, NULL, NULL, 0, &res))
+        return false;
+    out.assign(res.pbData, res.pbData + res.cbData);
+    LocalFree(res.pbData);
+    return true;
+}
+
+static bool S3DpapiDecrypt(const BYTE* data, DWORD size, std::string& out)
+{
+    if (data == NULL || size == 0)
+        return false;
+    DATA_BLOB in{};
+    in.pbData = const_cast<BYTE*>(data);
+    in.cbData = size;
+    DATA_BLOB res{};
+    if (!CryptUnprotectData(&in, NULL, NULL, NULL, NULL, 0, &res))
+        return false;
+    out.assign((const char*)res.pbData, res.cbData);
+    SecureZeroMemory(res.pbData, res.cbData);
+    LocalFree(res.pbData);
+    return true;
+}
+
+// Reads the DPAPI blob "Encrypted<name>"; falls back to the legacy plaintext value "<name>" (older versions).
+static void S3ReadSecret(HKEY hSub, const char* name, std::string& out)
+{
+    std::string encName = std::string("Encrypted") + name;
+    DWORD size = 0;
+    if (RegQueryValueExA(hSub, encName.c_str(), NULL, NULL, NULL, &size) == ERROR_SUCCESS && size > 0)
+    {
+        std::vector<BYTE> blob(size);
+        if (RegQueryValueExA(hSub, encName.c_str(), NULL, NULL, blob.data(), &size) == ERROR_SUCCESS &&
+            S3DpapiDecrypt(blob.data(), size, out))
+            return;
+    }
+    char buf[512];
+    DWORD bufSize = sizeof(buf);
+    if (RegQueryValueExA(hSub, name, NULL, NULL, (LPBYTE)buf, &bufSize) == ERROR_SUCCESS)
+        out = buf;
+}
+
+static void S3WriteSecret(HKEY hSub, const char* name, const std::string& value)
+{
+    std::string encName = std::string("Encrypted") + name;
+    std::vector<BYTE> blob;
+    if (S3DpapiEncrypt(value, blob))
+    {
+        RegSetValueExA(hSub, encName.c_str(), 0, REG_BINARY, blob.data(), (DWORD)blob.size());
+        RegDeleteValueA(hSub, name); // drop the legacy plaintext value
+    }
+    else
+    {
+        RegDeleteValueA(hSub, encName.c_str());
+        if (value.empty())
+            RegDeleteValueA(hSub, name);
+        // encryption failure with a non-empty value: keep whatever is stored rather than lose the secret
+    }
+}
+
 void S3LoadProfilesFromRegistry(HKEY rootKey)
 {
     // Profile loading logic for saved sessions in Windows Registry
@@ -220,13 +291,8 @@ void S3LoadProfilesFromRegistry(HKEY rootKey)
                     if (RegQueryValueExA(hSub, "AccessKeyId", NULL, NULL, (LPBYTE)buf, &bufSize) == ERROR_SUCCESS)
                         S3SavedProfiles[i].AccessKeyId = buf;
 
-                    bufSize = sizeof(buf);
-                    if (RegQueryValueExA(hSub, "SecretAccessKey", NULL, NULL, (LPBYTE)buf, &bufSize) == ERROR_SUCCESS)
-                        S3SavedProfiles[i].SecretAccessKey = buf;
-
-                    bufSize = sizeof(buf);
-                    if (RegQueryValueExA(hSub, "SessionToken", NULL, NULL, (LPBYTE)buf, &bufSize) == ERROR_SUCCESS)
-                        S3SavedProfiles[i].SessionToken = buf;
+                    S3ReadSecret(hSub, "SecretAccessKey", S3SavedProfiles[i].SecretAccessKey);
+                    S3ReadSecret(hSub, "SessionToken", S3SavedProfiles[i].SessionToken);
 
                     bufSize = sizeof(buf);
                     if (RegQueryValueExA(hSub, "Region", NULL, NULL, (LPBYTE)buf, &bufSize) == ERROR_SUCCESS)
@@ -282,8 +348,8 @@ void S3SaveProfilesToRegistry(HKEY rootKey)
             {
                 RegSetValueExA(hSub, "Name", 0, REG_SZ, (const BYTE*)S3SavedProfiles[i].Name.c_str(), (DWORD)S3SavedProfiles[i].Name.length() + 1);
                 RegSetValueExA(hSub, "AccessKeyId", 0, REG_SZ, (const BYTE*)S3SavedProfiles[i].AccessKeyId.c_str(), (DWORD)S3SavedProfiles[i].AccessKeyId.length() + 1);
-                RegSetValueExA(hSub, "SecretAccessKey", 0, REG_SZ, (const BYTE*)S3SavedProfiles[i].SecretAccessKey.c_str(), (DWORD)S3SavedProfiles[i].SecretAccessKey.length() + 1);
-                RegSetValueExA(hSub, "SessionToken", 0, REG_SZ, (const BYTE*)S3SavedProfiles[i].SessionToken.c_str(), (DWORD)S3SavedProfiles[i].SessionToken.length() + 1);
+                S3WriteSecret(hSub, "SecretAccessKey", S3SavedProfiles[i].SecretAccessKey);
+                S3WriteSecret(hSub, "SessionToken", S3SavedProfiles[i].SessionToken);
                 RegSetValueExA(hSub, "Region", 0, REG_SZ, (const BYTE*)S3SavedProfiles[i].Region.c_str(), (DWORD)S3SavedProfiles[i].Region.length() + 1);
                 RegSetValueExA(hSub, "Endpoint", 0, REG_SZ, (const BYTE*)S3SavedProfiles[i].Endpoint.c_str(), (DWORD)S3SavedProfiles[i].Endpoint.length() + 1);
                 RegSetValueExA(hSub, "InitialBucket", 0, REG_SZ, (const BYTE*)S3SavedProfiles[i].InitialBucket.c_str(), (DWORD)S3SavedProfiles[i].InitialBucket.length() + 1);
