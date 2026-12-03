@@ -32,14 +32,17 @@ Zadejte tajný klíč znovu (tlačítko s okem vedle něj zobrazí text). Zkontr
 najdete v dokumentaci Windows (například 12007 = jméno nelze přeložit, 12029 = nelze se připojit, 12175 = chyba zabezpečeného kanálu).</td></tr>
 <tr><td>Chyba certifikátu u vlastního serveru</td><td>Windows musí certifikátu serveru důvěřovat. Nainstalujte certifikační autoritu
 do úložiště certifikátů Windows, nebo použijte důvěryhodný certifikát. U testovacího serveru v důvěryhodné síti lze použít <code>http://</code>.</td></tr>
-<tr><td>&bdquo;Přístupový klíč ID a tajný klíč nesmí být prázdné&ldquo;</td><td>Vyplňte obě pole, nebo vyberte profil AWS.</td></tr>
+<tr><td>&bdquo;ID přístupového klíče a tajný přístupový klíč nesmí být prázdné&ldquo;</td><td>Vyplňte obě pole, nebo vyberte profil AWS.</td></tr>
 <tr><td>Připojení funguje, ale panel je prázdný</td><td>Účet nemá žádné buckety, nebo vaše politika nepovoluje výpis. Zkuste zadat jméno bucketu do pole <strong>Výchozí bucket</strong>.</td></tr>
 <tr><td>Nahrání odmítnuto: &bdquo;File is larger than 5 GiB&ldquo;</td><td>Vícedílné nahrávání není implementováno. Soubor rozdělte nebo použijte jiný nástroj.</td></tr>
-<tr><td>Dočasné přihlašovací údaje (token relace)</td><td>Dialog Připojení nemá pole pro token relace, takže údaje, které token relace vyžadují
-(například z AWS SSO nebo <code>assume-role</code>), mohou být odmítnuty, typicky chybou <code>InvalidToken</code> nebo <code>InvalidAccessKeyId</code>. Použijte dlouhodobý
-přístupový klíč uživatele IAM.</td></tr>
-<tr><td>F1 neotevře nápovědu</td><td>Zkontrolujte, že soubor <code>s3.chm</code> je ve složce <code>help\english</code> (nebo <code>help\czech</code>)
-Open Salamanderu. Pokud Windows stažený soubor zablokovaly, klepněte na něj pravým tlačítkem, zvolte <strong>Vlastnosti</strong> a <strong>Odblokovat</strong>.</td></tr>
+<tr><td>Dočasné přihlašovací údaje (token relace)</td><td>Údaje z AWS SSO nebo <code>assume-role</code> vyžadují token relace: zadejte ho do pole
+<strong>Token relace</strong> (nebo vyberte profil AWS, který obsahuje <code>aws_session_token</code>). Chyba <code>InvalidToken</code> nebo
+<code>ExpiredToken</code> znamená, že token chybí, nepatří k přístupovému klíči nebo vypršel; získejte nové dočasné údaje.</td></tr>
+<tr><td>&bdquo;Uložený tajný klíč relace ... nelze dešifrovat&ldquo;</td><td>Relace byla uložena jiným uživatelem Windows nebo na jiném
+počítači. Zadejte tajný přístupový klíč (a případně token relace) znovu a relaci uložte.</td></tr>
+<tr><td>&bdquo;Soubor nápovědy s3.chm nebyl nalezen&ldquo;</td><td>Zkopírujte <code>s3.chm</code> do složky uvedené ve zprávě
+(<code>help\czech</code> nebo <code>help\english</code> ve složce pluginu). Pokud Windows stažený soubor zablokovaly, klepněte na něj pravým
+tlačítkem, zvolte <strong>Vlastnosti</strong> a <strong>Odblokovat</strong>.</td></tr>
 </table>
 </div>
 <div class="footer">&#169; 2026 Open Salamander Authors &amp; fila-73</div>

@@ -26,10 +26,15 @@ are stored.</li>
 <li>To use a session, open the <strong>Saved Sessions</strong> page in the tree on the left, double-click the session (it is loaded into the
 Connection page) and click <strong>Connect</strong>.</li>
 </ol>
-<p>A saved session contains the access key, the <strong>secret access key (stored in plain text)</strong>, region, endpoint, initial
-bucket, and the HTTPS and path-style options. The data is kept in the plugin's configuration in the Windows registry
-(the <code>Software\OpenSalamander\S3\Profiles</code> branch). Anyone who can read your registry can read the secret.
-If that is not acceptable, use a restricted IAM user, or do not save sessions and use an AWS CLI profile instead.</p>
+<p>A saved session contains the access key, the secret access key, the session token (if entered), region, endpoint, initial
+bucket, initial path, and the HTTPS and path-style options. <strong>Save...</strong> writes it to Open Salamander's configuration
+immediately (the plugin's configuration, <code>Software\OpenSalamander\S3\Profiles</code> branch; in the Windows registry, or in
+the configuration file if Open Salamander keeps its configuration in a file).</p>
+<p>The secret access key and the session token are encrypted with Windows DPAPI for the current Windows user on this computer;
+other values are stored as plain text. Encrypted secrets can be read only by the same Windows user on the same computer: if the
+configuration is moved to another user or computer, the plugin warns you when you load such a session, and you have to enter the
+secret again. The stored value is kept until you save a new one. Sessions saved by older versions (secret in plain text) are
+encrypted the next time the configuration is saved.</p>
 
 <h2>AWS CLI profiles</h2>
 <p>Profiles are read from <code>%USERPROFILE%\.aws\credentials</code> and <code>%USERPROFILE%\.aws\config</code> every time
@@ -41,9 +46,15 @@ aws_secret_access_key = ...
 region = eu-central-1</pre>
 
 <h2>Help and language</h2>
-<p>The plugin help <code>s3.chm</code> is installed in the <code>help\english</code> or <code>help\czech</code>
-folder of Open Salamander, according to the language of Salamander itself. The language of the plugin's own dialogs
-is taken from the <code>lang</code> folder of the plugin (<code>english.slg</code>, <code>czech.slg</code>).</p>
+<p>The language of the plugin's dialogs is taken from the <code>lang</code> folder of the plugin (<code>english.slg</code>,
+<code>czech.slg</code>), and the help follows that language: Czech dialogs open the Czech help, any other language opens the English help.
+The plugin looks for <code>s3.chm</code> in this order and opens the first file found:</p>
+<ol>
+<li><code>&lt;plugin folder&gt;\help\&lt;language&gt;\s3.chm</code> (for example <code>plugins\s3\help\czech\s3.chm</code>),</li>
+<li><code>&lt;plugin folder&gt;\help\english\s3.chm</code>,</li>
+<li><code>&lt;Salamander folder&gt;\help\&lt;language&gt;\s3.chm</code>, then <code>&lt;Salamander folder&gt;\help\english\s3.chm</code>.</li>
+</ol>
+<p>If no file is found, a message shows the folder where the help is expected.</p>
 </div>
 <div class="footer">&#169; 2026 Open Salamander Authors &amp; fila-73</div>
 </div>

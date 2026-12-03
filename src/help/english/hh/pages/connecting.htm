@@ -39,11 +39,13 @@ the buckets (or the content of the initial bucket).</li>
 <table border="1" cellpadding="4" cellspacing="0">
 <tr><th>Field</th><th>Meaning</th></tr>
 <tr><td>AWS Profile</td><td>Profiles read from the AWS shared credentials file (and the AWS config file). Choosing
-a profile copies its access key, secret key, region and (if present) endpoint URL into the fields.
+a profile copies its access key, secret key, session token, region and (if present) endpoint URL into the fields.
 <strong>&lt;Manual / Custom&gt;</strong> leaves the fields for manual entry. The <strong>Reload</strong> button
 re-reads the files.</td></tr>
 <tr><td>Access Key ID</td><td>The public part of the key pair, for example <code>AKIA...</code>.</td></tr>
-<tr><td>Secret Access Key</td><td>The secret part of the key pair. It is hidden; the button on the right shows or hides it.</td></tr>
+<tr><td>Secret Access Key</td><td>The secret part of the key pair. It is hidden; the button on the right shows or hides it (and the session token).</td></tr>
+<tr><td>Session Token</td><td>Only for temporary credentials (AWS STS, SSO, <code>assume-role</code>); sent as <code>x-amz-security-token</code>.
+Leave empty for the long-term access key of an IAM user.</td></tr>
 <tr><td>Region</td><td>The region used for signing requests, for example <code>us-east-1</code> or
 <code>eu-central-1</code>. You can type a value that is not in the list. If left empty, <code>us-east-1</code> is used.
 For Amazon S3 (empty endpoint) the region also determines the server name (<code>s3.&lt;region&gt;.amazonaws.com</code>).</td></tr>
@@ -74,9 +76,9 @@ other than <code>amazonaws.com</code> always uses path style.</td></tr>
 <strong>Saved Sessions</strong> page.</p>
 
 <h2>Session token</h2>
-<p>Temporary credentials (STS) additionally require a session token. The Connect dialog has
-no visible field for it; see <a href="troubleshooting.htm">Troubleshooting</a>. Use the long-term access key of an IAM user
-(<a href="aws_credentials.htm">Obtaining AWS credentials</a>).</p>
+<p>Temporary credentials (STS) consist of an access key, a secret key and a session token. Enter all three, or choose an AWS profile
+that contains <code>aws_session_token</code>. Temporary credentials expire (typically after 1 to 12 hours); then get new ones.
+A session token saved in a session is encrypted like the secret key (see <a href="configuration.htm">Configuration and saved sessions</a>).</p>
 </div>
 <div class="footer">&#169; 2026 Open Salamander Authors &amp; fila-73</div>
 </div>

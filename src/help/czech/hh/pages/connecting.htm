@@ -21,8 +21,8 @@
 <li>Otevřete nabídku disků v panelu (<strong>Alt+F1</strong> / <strong>Alt+F2</strong>) a vyberte
 <strong>Amazon S3</strong>. Otevře se dialog Připojení.</li>
 <li>Pokud máte profil AWS CLI v souboru <code>%USERPROFILE%\.aws\credentials</code>, nabídne se v seznamu
-<strong>AWS Profil</strong> a pole níže se podle něj vyplní. Jinak zadejte
-<strong>Přístupový klíč ID</strong> a <strong>Tajný přístupový klíč</strong> ručně. Pokud je ještě nemáte,
+<strong>AWS profil</strong> a pole níže se podle něj vyplní. Jinak zadejte
+<strong>ID přístupového klíče</strong> a <strong>Tajný přístupový klíč</strong> ručně. Pokud je ještě nemáte,
 viz <a href="aws_credentials.htm">Získání přístupových údajů AWS</a>.</li>
 <li>Vyberte <strong>Region</strong> svého bucketu (například <code>eu-central-1</code>).
 Pro jiného poskytovatele než Amazon vyplňte navíc <strong>Vlastní koncový bod</strong>; viz
@@ -38,12 +38,14 @@ buckety (nebo obsah výchozího bucketu).</li>
 <h2>Stránka Připojení &ndash; pole</h2>
 <table border="1" cellpadding="4" cellspacing="0">
 <tr><th>Pole</th><th>Význam</th></tr>
-<tr><td>AWS Profil</td><td>Profily načtené ze sdíleného souboru přihlašovacích údajů AWS (a z konfiguračního souboru AWS). Volba
-profilu zkopíruje jeho přístupový klíč, tajný klíč, region a (pokud existuje) adresu endpointu do polí.
+<tr><td>AWS profil</td><td>Profily načtené ze sdíleného souboru přihlašovacích údajů AWS (a z konfiguračního souboru AWS). Volba
+profilu zkopíruje jeho přístupový klíč, tajný klíč, token relace, region a (pokud existuje) adresu endpointu do polí.
 <strong>&lt;Vlastní / Ruční&gt;</strong> ponechá pole pro ruční zadání. Tlačítko <strong>Načíst</strong>
 soubory načte znovu.</td></tr>
-<tr><td>Přístupový klíč ID</td><td>Veřejná část páru klíčů, například <code>AKIA...</code>.</td></tr>
-<tr><td>Tajný přístupový klíč</td><td>Tajná část páru klíčů. Je skrytý; tlačítko vpravo ho zobrazí nebo skryje.</td></tr>
+<tr><td>ID přístupového klíče</td><td>Veřejná část páru klíčů, například <code>AKIA...</code>.</td></tr>
+<tr><td>Tajný přístupový klíč</td><td>Tajná část páru klíčů. Je skrytý; tlačítko vpravo ho zobrazí nebo skryje (spolu s tokenem relace).</td></tr>
+<tr><td>Token relace</td><td>Jen pro dočasné přihlašovací údaje (AWS STS, SSO, <code>assume-role</code>); posílá se jako <code>x-amz-security-token</code>.
+U dlouhodobého přístupového klíče uživatele IAM ho nechte prázdný.</td></tr>
 <tr><td>Region</td><td>Region použitý při podepisování požadavků, například <code>us-east-1</code> nebo
 <code>eu-central-1</code>. Můžete zadat i hodnotu, která v seznamu není. Pokud je prázdný, použije se <code>us-east-1</code>.
 U Amazon S3 (prázdný endpoint) region určuje i jméno serveru (<code>s3.&lt;region&gt;.amazonaws.com</code>).</td></tr>
@@ -73,9 +75,9 @@ jiný než <code>amazonaws.com</code> vždy používá styl cesty.</td></tr>
 <p>Strom vlevo přepíná mezi stránkou <strong>Připojení</strong> a stránkou <strong>Uložené relace</strong>.</p>
 
 <h2>Token relace</h2>
-<p>Dočasné přihlašovací údaje (STS) vyžadují navíc token relace. Dialog Připojení pro něj nemá
-viditelné pole; viz <a href="troubleshooting.htm">Řešení potíží</a>. Používejte dlouhodobý přístupový klíč uživatele IAM
-(<a href="aws_credentials.htm">Získání přístupových údajů AWS</a>).</p>
+<p>Dočasné přihlašovací údaje (STS) se skládají z přístupového klíče, tajného klíče a tokenu relace. Zadejte všechny tři, nebo vyberte
+profil AWS, který obsahuje <code>aws_session_token</code>. Dočasné údaje mají omezenou platnost (obvykle 1 až 12 hodin); potom získejte nové.
+Token relace uložený v relaci se šifruje stejně jako tajný klíč (viz <a href="configuration.htm">Nastavení a uložené relace</a>).</p>
 </div>
 <div class="footer">&#169; 2026 Open Salamander Authors &amp; fila-73</div>
 </div>

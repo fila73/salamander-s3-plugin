@@ -18,17 +18,22 @@
 
 <h2>Uložené relace</h2>
 <ol>
-<li>Vyplňte stránku Připojení a klepněte na <strong>Uložit...</strong> (nebo na <strong>Uložit Current</strong> na stránce
+<li>Vyplňte stránku Připojení a klepněte na <strong>Uložit...</strong> (nebo na <strong>Uložit aktuální</strong> na stránce
 <strong>Uložené relace</strong>).</li>
 <li>Relace se uloží pod jménem výchozího bucketu, nebo <code>S3-&lt;region&gt;</code>, pokud bucket není
 zadán. Opětovné uložení pod stejným jménem předchozí záznam přepíše. Ukládá se nejvýše 100 relací.</li>
 <li>Relaci použijete tak, že ve stromu vlevo otevřete stránku <strong>Uložené relace</strong>, dvakrát na ni klepnete (načte se do
 stránky Připojení) a klepnete na <strong>Připojit</strong>.</li>
 </ol>
-<p>Uložená relace obsahuje přístupový klíč, <strong>tajný přístupový klíč (uložený jako prostý text)</strong>, region, endpoint, výchozí
-bucket a volby HTTPS a stylu cesty. Data jsou uložena v konfiguraci pluginu v registru Windows
-(větev <code>Software\OpenSalamander\S3\Profiles</code>). Kdokoli, kdo může číst váš registr, přečte i tajný klíč.
-Pokud to není přijatelné, použijte omezeného uživatele IAM, nebo relace neukládejte a použijte profil AWS CLI.</p>
+<p>Uložená relace obsahuje ID přístupového klíče, tajný přístupový klíč, token relace (pokud je zadán), region, endpoint, výchozí
+bucket, výchozí cestu a volby HTTPS a stylu cesty. Tlačítko <strong>Uložit...</strong> ji hned zapíše do konfigurace Open Salamanderu
+(konfigurace pluginu, větev <code>Software\OpenSalamander\S3\Profiles</code>; v registru Windows, nebo v konfiguračním souboru,
+pokud Open Salamander ukládá konfiguraci do souboru).</p>
+<p>Tajný přístupový klíč a token relace se šifrují pomocí Windows DPAPI pro aktuálního uživatele Windows na tomto počítači;
+ostatní hodnoty se ukládají jako prostý text. Zašifrované údaje dokáže přečíst jen stejný uživatel Windows na stejném počítači:
+pokud konfiguraci přenesete k jinému uživateli nebo na jiný počítač, plugin vás při načtení takové relace upozorní a tajný klíč
+musíte zadat znovu. Uložená hodnota zůstane zachována, dokud neuložíte novou. Relace uložené staršími verzemi (tajný klíč jako
+prostý text) se zašifrují při příštím uložení konfigurace.</p>
 
 <h2>Profily AWS CLI</h2>
 <p>Profily se načítají ze souborů <code>%USERPROFILE%\.aws\credentials</code> a <code>%USERPROFILE%\.aws\config</code> při každém
@@ -40,9 +45,15 @@ aws_secret_access_key = ...
 region = eu-central-1</pre>
 
 <h2>Nápověda a jazyk</h2>
-<p>Nápověda pluginu <code>s3.chm</code> se instaluje do složky <code>help\english</code> nebo <code>help\czech</code>
-Open Salamanderu podle jazyka samotného Salamanderu. Jazyk dialogů pluginu se bere ze složky <code>lang</code>
-pluginu (<code>english.slg</code>, <code>czech.slg</code>).</p>
+<p>Jazyk dialogů pluginu se bere ze složky <code>lang</code> pluginu (<code>english.slg</code>, <code>czech.slg</code>)
+a nápověda se řídí stejným jazykem: s českými dialogy se otevře česká nápověda, s jiným jazykem anglická.
+Plugin hledá soubor <code>s3.chm</code> v tomto pořadí a otevře první nalezený:</p>
+<ol>
+<li><code>&lt;složka pluginu&gt;\help\&lt;jazyk&gt;\s3.chm</code> (například <code>plugins\s3\help\czech\s3.chm</code>),</li>
+<li><code>&lt;složka pluginu&gt;\help\english\s3.chm</code>,</li>
+<li><code>&lt;složka Salamanderu&gt;\help\&lt;jazyk&gt;\s3.chm</code>, potom <code>&lt;složka Salamanderu&gt;\help\english\s3.chm</code>.</li>
+</ol>
+<p>Pokud soubor nenajde, zobrazí zprávu se složkou, ve které nápovědu očekává.</p>
 </div>
 <div class="footer">&#169; 2026 Open Salamander Authors &amp; fila-73</div>
 </div>

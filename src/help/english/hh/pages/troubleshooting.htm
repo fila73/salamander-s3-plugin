@@ -35,11 +35,14 @@ into the Windows certificate store, or use a trusted certificate. For a test ser
 <tr><td>&quot;Access Key ID and Secret Access Key cannot be empty&quot;</td><td>Fill in both fields, or choose an AWS profile.</td></tr>
 <tr><td>Connect works but the panel is empty</td><td>The account has no buckets, or your policy does not allow listing. Try entering the bucket name in <strong>Initial Bucket</strong>.</td></tr>
 <tr><td>Upload refused: &quot;larger than 5 GiB&quot;</td><td>Multipart upload is not implemented. Split the file or use another tool.</td></tr>
-<tr><td>Temporary credentials (session token)</td><td>The Connect dialog has no session token field, so credentials that need a session token
-(for example from AWS SSO or <code>assume-role</code>) may be rejected, typically with <code>InvalidToken</code> or <code>InvalidAccessKeyId</code>. Use the long-term
-access key of an IAM user.</td></tr>
-<tr><td>F1 does not open the help</td><td>Check that <code>s3.chm</code> is present in the <code>help\english</code> (or <code>help\czech</code>) folder of
-Open Salamander. If Windows blocked a downloaded file, right-click it, choose <strong>Properties</strong> and <strong>Unblock</strong>.</td></tr>
+<tr><td>Temporary credentials (session token)</td><td>Credentials from AWS SSO or <code>assume-role</code> need the session token: enter it in
+<strong>Session Token</strong> (or choose an AWS profile that contains <code>aws_session_token</code>). <code>InvalidToken</code> or
+<code>ExpiredToken</code> means the token is missing, does not belong to the access key, or has expired; get new temporary credentials.</td></tr>
+<tr><td>&quot;The saved secret of session ... cannot be decrypted&quot;</td><td>The session was saved by another Windows user or on another
+computer. Enter the secret access key (and the session token, if used) again and save the session.</td></tr>
+<tr><td>&quot;The help file s3.chm was not found&quot;</td><td>Copy <code>s3.chm</code> into the folder named in the message
+(<code>help\english</code> or <code>help\czech</code> in the plugin folder). If Windows blocked a downloaded file, right-click it,
+choose <strong>Properties</strong> and <strong>Unblock</strong>.</td></tr>
 </table>
 </div>
 <div class="footer">&#169; 2026 Open Salamander Authors &amp; fila-73</div>

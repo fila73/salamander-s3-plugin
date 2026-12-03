@@ -1,7 +1,7 @@
 @echo off
 rem Compiles the plugin help (English + Czech) with HTML Help Workshop.
 rem Output: build\Release_x64\help\english\s3.chm and build\Release_x64\help\czech\s3.chm
-rem (the layout of Salamander's help\<language>\ folders; copy both folders next to Salamander's help folder).
+rem (help\<language>\ next to s3.spl, where the plugin looks first; zip build\Release_x64 as plugins\s3).
 rem hhc.exe returns 1 on success and 0 on failure.
 setlocal
 
