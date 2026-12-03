@@ -61,4 +61,9 @@
 #define IDS_TITLE_PROPERTIES            1023
 #define IDS_REQUIRE_SAL500              1024
 #define IDS_MENU_HELP                   1025
+#define IDS_HELP_LANGDIR                1026
+#define IDS_HELP_NOT_FOUND              1027
+#define IDS_SECRET_UNREADABLE           1028
+#define IDS_MSG_SAVE_FAILED             1029
+#define IDS_ABOUT_TEXT                  1030
 

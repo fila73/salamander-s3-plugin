@@ -4,6 +4,7 @@
 
 #include "precomp.h"
 #include "s3glue.h"
+#include "help.h"
 
 char AssignedFSName[MAX_PATH] = "s3";
 int AssignedFSNameLen = 2;
@@ -240,15 +241,18 @@ static void LoadProfileToDialog(HWND hDlg, const S3Profile& prof)
 static void ReadProfileFromDialog(HWND hDlg, S3Profile& prof)
 {
     char buf[512];
+    static char tokenBuf[8192]; // STS session tokens can be well over 1000 characters
 
     GetDlgItemTextA(hDlg, IDC_ACCESSKEY, buf, sizeof(buf));
     prof.AccessKeyId = buf;
 
     GetDlgItemTextA(hDlg, IDC_SECRETKEY, buf, sizeof(buf));
     prof.SecretAccessKey = buf;
+    SecureZeroMemory(buf, sizeof(buf));
 
-    GetDlgItemTextA(hDlg, IDC_SESSIONTOKEN, buf, sizeof(buf));
-    prof.SessionToken = buf;
+    GetDlgItemTextA(hDlg, IDC_SESSIONTOKEN, tokenBuf, sizeof(tokenBuf));
+    prof.SessionToken = tokenBuf;
+    SecureZeroMemory(tokenBuf, sizeof(tokenBuf));
 
     GetDlgItemTextA(hDlg, IDC_REGION, buf, sizeof(buf));
     prof.Region = buf;
@@ -432,9 +436,13 @@ static INT_PTR CALLBACK ConnectDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
         case IDC_PWDEYE:
         {
             g_PwdShown = !g_PwdShown;
-            HWND hPwd = GetDlgItem(hDlg, IDC_SECRETKEY);
-            SendMessage(hPwd, EM_SETPASSWORDCHAR, g_PwdShown ? 0 : (WPARAM)'*', 0);
-            InvalidateRect(hPwd, NULL, TRUE);
+            const int secretIds[] = {IDC_SECRETKEY, IDC_SESSIONTOKEN};
+            for (int id : secretIds)
+            {
+                HWND hPwd = GetDlgItem(hDlg, id);
+                SendMessage(hPwd, EM_SETPASSWORDCHAR, g_PwdShown ? 0 : (WPARAM)'*', 0);
+                InvalidateRect(hPwd, NULL, TRUE);
+            }
             return TRUE;
         }
 
@@ -450,6 +458,13 @@ static INT_PTR CALLBACK ConnectDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
                     HTREEITEM hRoot = TreeView_GetRoot(hTree);
                     TreeView_SelectItem(hTree, hRoot);
                     LoadProfileToDialog(hDlg, S3ActiveProfile);
+                    if (S3ActiveProfile.SecretUnreadable || S3ActiveProfile.TokenUnreadable)
+                    {
+                        char msg[1024];
+                        snprintf(msg, sizeof(msg), LoadStr(IDS_SECRET_UNREADABLE), S3ActiveProfile.Name.c_str());
+                        SalamanderGeneral->SalMessageBox(hDlg, msg, LoadStr(IDS_PLUGINNAME), MB_OK | MB_ICONWARNING);
+                        SetFocus(GetDlgItem(hDlg, IDC_SECRETKEY));
+                    }
                 }
             }
             return TRUE;
@@ -480,15 +495,22 @@ static INT_PTR CALLBACK ConnectDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
             }
             if (found >= 0)
             {
+                // A stored secret that cannot be decrypted here is kept unless a new one was entered.
+                const S3Profile& old = S3SavedProfiles[found];
+                prof.SecretUnreadable = old.SecretUnreadable && prof.SecretAccessKey.empty();
+                prof.TokenUnreadable = old.TokenUnreadable && prof.SessionToken.empty();
                 S3SavedProfiles[found] = prof;
             }
             else if (S3SavedProfileCount < S3_MAX_PROFILES)
             {
                 S3SavedProfiles[S3SavedProfileCount++] = prof;
             }
-            S3SaveProfilesToRegistry(NULL);
+            bool saved = S3SaveProfilesNow();
             PopulateSavedSessions(hDlg);
-            SalamanderGeneral->SalMessageBox(hDlg, LoadStr(IDS_MSG_SAVED), LoadStr(IDS_PLUGINNAME), MB_OK | MB_ICONINFORMATION);
+            if (saved)
+                SalamanderGeneral->SalMessageBox(hDlg, LoadStr(IDS_MSG_SAVED), LoadStr(IDS_PLUGINNAME), MB_OK | MB_ICONINFORMATION);
+            else
+                SalamanderGeneral->SalMessageBox(hDlg, LoadStr(IDS_MSG_SAVE_FAILED), LoadStr(IDS_PLUGINNAME), MB_OK | MB_ICONEXCLAMATION);
             return TRUE;
         }
 
@@ -514,7 +536,7 @@ static INT_PTR CALLBACK ConnectDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
         }
 
         case IDHELP:
-            SalamanderGeneral->OpenHtmlHelp(hDlg, HHCDisplayContext, IDD_CONNECT, FALSE);
+            S3OpenHelp(hDlg, IDD_CONNECT);
             return TRUE;
 
         case IDCANCEL:
@@ -525,7 +547,7 @@ static INT_PTR CALLBACK ConnectDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
     }
 
     case WM_HELP:
-        SalamanderGeneral->OpenHtmlHelp(hDlg, HHCDisplayContext, IDD_CONNECT, FALSE);
+        S3OpenHelp(hDlg, IDD_CONNECT);
         return TRUE;
     }
     return FALSE;

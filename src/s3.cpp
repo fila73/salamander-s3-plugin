@@ -4,6 +4,7 @@
 
 #include "precomp.h"
 #include "s3glue.h"
+#include "help.h"
 
 CPluginInterface PluginInterface;
 CPluginInterfaceForMenuExt InterfaceForMenuExt;
@@ -102,7 +103,6 @@ CPluginInterfaceAbstract* WINAPI SalamanderPluginEntry(CSalamanderPluginEntryAbs
                                    LoadStr(IDS_PLUGIN_DESCRIPTION),
                                    PluginNameShort, NULL, "s3");
 
-    SalamanderGeneral->SetHelpFileName("s3.chm");
 
     SalamanderGeneral->GetPluginFSName(AssignedFSName, 0);
     AssignedFSNameLen = (int)strlen(AssignedFSName);
@@ -116,17 +116,13 @@ void WINAPI CPluginInterface::About(HWND parent)
 {
     char msg[512];
     snprintf(msg, sizeof(msg),
-        "Amazon S3 File-System Plugin for Open Salamander\n"
-        "Version %s\n\n"
-        "%s\n\n"
-        "Supports Amazon AWS S3 and S3-compatible cloud storage (MinIO, Wasabi, Cloudflare R2, Backblaze B2).\n"
-        "Credentials can be loaded automatically from ~/.aws/credentials or configured manually.",
-        VERSINFO_VERSION_NO_PLATFORM, VERSINFO_COPYRIGHT);
+        LoadStr(IDS_ABOUT_TEXT), VERSINFO_VERSION_NO_PLATFORM, VERSINFO_COPYRIGHT);
     SalamanderGeneral->SalMessageBox(parent, msg, LoadStr(IDS_PLUGINNAME), MB_OK | MB_ICONINFORMATION);
 }
 
 BOOL WINAPI CPluginInterface::Release(HWND parent, BOOL force)
 {
+    S3HelpRelease();
     ReleaseFS();
     S3Conn.Disconnect();
 #ifdef USE_DARKMODELIB
@@ -140,7 +136,7 @@ void WINAPI CPluginInterface::LoadConfiguration(HWND parent, HKEY regKey, CSalam
 {
     if (regKey != NULL)
     {
-        S3LoadProfilesFromRegistry(regKey);
+        S3LoadProfilesFromRegistry(regKey, registry);
     }
 }
 
@@ -148,7 +144,7 @@ void WINAPI CPluginInterface::SaveConfiguration(HWND parent, HKEY regKey, CSalam
 {
     if (regKey != NULL)
     {
-        S3SaveProfilesToRegistry(regKey);
+        S3SaveProfilesToRegistry(regKey, registry);
     }
 }
 
@@ -159,10 +155,10 @@ void WINAPI CPluginInterface::Configuration(HWND parent)
 
 void WINAPI CPluginInterface::Connect(HWND parent, CSalamanderConnectAbstract* salamander)
 {
-    salamander->AddMenuItem(-1, "Calculate &Size (server)", 0, MENUCMD_CALCSIZE, FALSE,
+    salamander->AddMenuItem(-1, LoadStr(IDS_MENU_CALCSIZE), 0, MENUCMD_CALCSIZE, FALSE,
                             MENU_EVENT_TRUE, MENU_EVENT_THIS_PLUGIN_FS, MENU_SKILLLEVEL_ALL);
     salamander->AddMenuItem(-1, NULL, 0, 0, FALSE, 0, 0, MENU_SKILLLEVEL_ALL);
-    salamander->AddMenuItem(-1, "&Disconnect", 0, MENUCMD_DISCONNECT_ACTIVE, FALSE,
+    salamander->AddMenuItem(-1, LoadStr(IDS_MENU_DISCONNECT), 0, MENUCMD_DISCONNECT_ACTIVE, FALSE,
                             MENU_EVENT_TRUE, MENU_EVENT_THIS_PLUGIN_FS, MENU_SKILLLEVEL_ALL);
     salamander->AddMenuItem(-1, NULL, 0, 0, FALSE, 0, 0, MENU_SKILLLEVEL_ALL);
     salamander->AddMenuItem(-1, LoadStr(IDS_MENU_HELP), 0, MENUCMD_HELP, FALSE,

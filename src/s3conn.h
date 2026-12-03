@@ -48,6 +48,10 @@ struct S3Profile
     int Port = 0;                  // 0 = default (443 for HTTPS, 80 for HTTP)
     bool FromAwsCredentials = false;
     std::string AwsProfileName;    // Name of section in ~/.aws/credentials
+    // Saved sessions only: the stored DPAPI blob could not be decrypted (another Windows user or machine);
+    // the blob is kept on save unless a new value is entered.
+    bool SecretUnreadable = false;
+    bool TokenUnreadable = false;
 };
 
 typedef bool (*S3ProgressCallback)(uint64_t currentBytes, uint64_t totalBytes, void* userData);

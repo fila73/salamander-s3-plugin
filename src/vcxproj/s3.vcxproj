@@ -99,6 +99,7 @@
     <ClCompile Include="..\awscred.cpp" />
     <ClCompile Include="..\fs1.cpp" />
     <ClCompile Include="..\fs2.cpp" />
+    <ClCompile Include="..\help.cpp" />
     <ClCompile Include="..\menu.cpp" />
     <ClCompile Include="..\s3.cpp" />
     <ClCompile Include="..\s3conn.cpp" />
@@ -110,6 +111,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\awscred.h" />
+    <ClInclude Include="..\help.h" />
     <ClInclude Include="..\precomp.h" />
     <ClInclude Include="..\s3.h" />
     <ClInclude Include="..\s3conn.h" />

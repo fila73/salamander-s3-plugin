@@ -4,6 +4,7 @@
 
 #include "precomp.h"
 #include "s3glue.h"
+#include "help.h"
 
 DWORD WINAPI CPluginInterfaceForMenuExt::GetMenuItemState(int id, DWORD eventMask)
 {
@@ -39,7 +40,7 @@ BOOL WINAPI CPluginInterfaceForMenuExt::ExecuteMenuItem(CSalamanderForOperations
     }
     case MENUCMD_HELP:
     {
-        SalamanderGeneral->OpenHtmlHelp(parent, HHCDisplayTOC, 0, FALSE);
+        S3OpenHelp(parent);
         return FALSE;
     }
     case MENUCMD_CALCSIZE:
@@ -58,14 +59,11 @@ BOOL WINAPI CPluginInterfaceForMenuExt::ExecuteMenuItem(CSalamanderForOperations
 BOOL WINAPI CPluginInterfaceForMenuExt::HelpForMenuItem(HWND parent, int id)
 {
     // F1 on a plugin menu item: open the plugin help (table of contents)
-    SalamanderGeneral->OpenHtmlHelp(parent, HHCDisplayTOC, 0, FALSE);
+    S3OpenHelp(parent);
     return TRUE;
 }
 
 void WINAPI CPluginInterfaceForMenuExt::BuildMenu(HWND parent, CSalamanderBuildMenuAbstract* salamander)
 {
-    salamander->AddMenuItem(-1, LoadStr(IDS_MENU_CALCSIZE), 0, MENUCMD_CALCSIZE, FALSE,
-                            MENU_EVENT_TRUE, MENU_EVENT_THIS_PLUGIN_FS, MENU_SKILLLEVEL_ALL);
-    salamander->AddMenuItem(-1, LoadStr(IDS_MENU_DISCONNECT), 0, MENUCMD_DISCONNECT_ACTIVE, FALSE,
-                            MENU_EVENT_TRUE, MENU_EVENT_THIS_PLUGIN_FS, MENU_SKILLLEVEL_ALL);
+    // Not used: the plugin has a static menu (CPluginInterface::Connect), FUNCTION_DYNAMICMENUEXT is not set.
 }
