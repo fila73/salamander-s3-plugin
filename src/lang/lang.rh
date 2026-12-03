@@ -66,4 +66,13 @@
 #define IDS_SECRET_UNREADABLE           1028
 #define IDS_MSG_SAVE_FAILED             1029
 #define IDS_ABOUT_TEXT                  1030
+#define IDS_SESS_SAVE_TITLE             1031
+#define IDS_SESS_RENAME_TITLE           1032
+#define IDS_SESS_NAME_PROMPT            1033
+#define IDS_SESS_NAME_EMPTY             1034
+#define IDS_SESS_OVERWRITE              1035
+#define IDS_SESS_TOO_MANY               1036
+#define IDS_SESS_DELETE_CONFIRM         1037
+#define IDS_SESS_NONE_SELECTED          1038
+#define IDS_HELP_NO_HHCTRL              1039
 

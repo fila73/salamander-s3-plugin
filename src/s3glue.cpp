@@ -255,19 +255,24 @@ static void S3RegReadBool(CSalamanderRegistryAbstract* reg, HKEY key, const char
 
 // Reads the DPAPI blob "Encrypted<name>"; falls back to the legacy plaintext value "<name>".
 // 'unreadable' is set when a blob exists but cannot be decrypted (another Windows user or machine):
-// the blob is then left untouched on save (see S3WriteSecret).
-static void S3ReadSecret(CSalamanderRegistryAbstract* reg, HKEY hSub, const char* name, std::string& out, bool& unreadable)
+// the raw blob is then kept in 'blob' and written back unchanged on save (see S3WriteSecret).
+static void S3ReadSecret(CSalamanderRegistryAbstract* reg, HKEY hSub, const char* name, std::string& out, bool& unreadable,
+                         std::vector<unsigned char>& keptBlob)
 {
     out.clear();
     unreadable = false;
+    keptBlob.clear();
     std::string encName = std::string("Encrypted") + name;
     DWORD size = 0;
     if (reg->GetSize(hSub, encName.c_str(), REG_BINARY, size) && size > 0 && size <= 64 * 1024)
     {
         std::vector<BYTE> blob(size);
-        if (reg->GetValue(hSub, encName.c_str(), REG_BINARY, blob.data(), size) &&
-            S3DpapiDecrypt(blob.data(), size, out))
-            return;
+        if (reg->GetValue(hSub, encName.c_str(), REG_BINARY, blob.data(), size))
+        {
+            if (S3DpapiDecrypt(blob.data(), size, out))
+                return;
+            keptBlob.assign(blob.begin(), blob.end());
+        }
         out.clear();
         unreadable = true;
         return;
@@ -276,15 +281,22 @@ static void S3ReadSecret(CSalamanderRegistryAbstract* reg, HKEY hSub, const char
 }
 
 // Writes the secret as a DPAPI blob. Rules:
-// - 'keepStored' (the stored blob could not be decrypted and the user entered nothing new): leave it untouched;
+// - 'keepStored' (the stored blob could not be decrypted and the user entered nothing new): write the kept raw
+//   blob back unchanged (the profile may have moved to another ProfileN key);
 // - empty value: remove both the blob and the legacy plaintext value;
 // - otherwise the legacy plaintext value is deleted only after the blob was written successfully, and a failed
 //   encryption or write keeps whatever is stored. Returns false if the value could not be stored.
-static bool S3WriteSecret(CSalamanderRegistryAbstract* reg, HKEY hSub, const char* name, const std::string& value, bool keepStored)
+static bool S3WriteSecret(CSalamanderRegistryAbstract* reg, HKEY hSub, const char* name, const std::string& value, bool keepStored,
+                          const std::vector<unsigned char>& keptBlob)
 {
     std::string encName = std::string("Encrypted") + name;
     if (keepStored && value.empty())
-        return true;
+    {
+        if (keptBlob.empty())
+            return true; // blob could not even be read: leave whatever is stored
+        reg->DeleteValue(hSub, name);
+        return reg->SetValue(hSub, encName.c_str(), REG_BINARY, keptBlob.data(), (DWORD)keptBlob.size()) != FALSE;
+    }
     if (value.empty())
     {
         reg->DeleteValue(hSub, encName.c_str());
@@ -323,8 +335,8 @@ void S3LoadProfilesFromRegistry(HKEY rootKey, CSalamanderRegistryAbstract* reg)
             {
                 S3RegReadString(reg, hSub, "Name", p.Name);
                 S3RegReadString(reg, hSub, "AccessKeyId", p.AccessKeyId);
-                S3ReadSecret(reg, hSub, "SecretAccessKey", p.SecretAccessKey, p.SecretUnreadable);
-                S3ReadSecret(reg, hSub, "SessionToken", p.SessionToken, p.TokenUnreadable);
+                S3ReadSecret(reg, hSub, "SecretAccessKey", p.SecretAccessKey, p.SecretUnreadable, p.SecretBlob);
+                S3ReadSecret(reg, hSub, "SessionToken", p.SessionToken, p.TokenUnreadable, p.TokenBlob);
                 S3RegReadString(reg, hSub, "Region", p.Region);
                 S3RegReadString(reg, hSub, "Endpoint", p.Endpoint);
                 S3RegReadString(reg, hSub, "InitialBucket", p.InitialBucket);
@@ -365,8 +377,8 @@ bool S3SaveProfilesToRegistry(HKEY rootKey, CSalamanderRegistryAbstract* reg)
         }
         ok &= reg->SetValue(hSub, "Name", REG_SZ, p.Name.c_str(), (DWORD)-1) != FALSE;
         ok &= reg->SetValue(hSub, "AccessKeyId", REG_SZ, p.AccessKeyId.c_str(), (DWORD)-1) != FALSE;
-        ok &= S3WriteSecret(reg, hSub, "SecretAccessKey", p.SecretAccessKey, p.SecretUnreadable);
-        ok &= S3WriteSecret(reg, hSub, "SessionToken", p.SessionToken, p.TokenUnreadable);
+        ok &= S3WriteSecret(reg, hSub, "SecretAccessKey", p.SecretAccessKey, p.SecretUnreadable, p.SecretBlob);
+        ok &= S3WriteSecret(reg, hSub, "SessionToken", p.SessionToken, p.TokenUnreadable, p.TokenBlob);
         ok &= reg->SetValue(hSub, "Region", REG_SZ, p.Region.c_str(), (DWORD)-1) != FALSE;
         ok &= reg->SetValue(hSub, "Endpoint", REG_SZ, p.Endpoint.c_str(), (DWORD)-1) != FALSE;
         ok &= reg->SetValue(hSub, "InitialBucket", REG_SZ, p.InitialBucket.c_str(), (DWORD)-1) != FALSE;
@@ -379,6 +391,18 @@ bool S3SaveProfilesToRegistry(HKEY rootKey, CSalamanderRegistryAbstract* reg)
         ok &= reg->SetValue(hSub, "FromAwsCred", REG_DWORD, &dwVal, sizeof(dwVal)) != FALSE;
         ok &= reg->SetValue(hSub, "AwsProfileName", REG_SZ, p.AwsProfileName.c_str(), (DWORD)-1) != FALSE;
         reg->CloseKey(hSub);
+    }
+    // Remove keys left over from deleted sessions (incl. their DPAPI blobs).
+    for (int i = S3SavedProfileCount; i < S3_MAX_PROFILES; ++i)
+    {
+        char subKeyName[32];
+        snprintf(subKeyName, sizeof(subKeyName), "Profile%d", i);
+        HKEY hOld = NULL;
+        if (reg->OpenKey(hKey, subKeyName, hOld))
+        {
+            reg->CloseKey(hOld);
+            ok &= reg->DeleteKey(hKey, subKeyName) != FALSE;
+        }
     }
     reg->CloseKey(hKey);
     return ok;

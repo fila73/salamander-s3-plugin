@@ -20,15 +20,20 @@
 <ol>
 <li>Vyplňte stránku Připojení a klepněte na <strong>Uložit...</strong> (nebo na <strong>Uložit aktuální</strong> na stránce
 <strong>Uložené relace</strong>).</li>
-<li>Relace se uloží pod jménem výchozího bucketu, nebo <code>S3-&lt;region&gt;</code>, pokud bucket není
-zadán. Opětovné uložení pod stejným jménem předchozí záznam přepíše. Ukládá se nejvýše 100 relací.</li>
-<li>Relaci použijete tak, že ve stromu vlevo otevřete stránku <strong>Uložené relace</strong>, dvakrát na ni klepnete (načte se do
-stránky Připojení) a klepnete na <strong>Připojit</strong>.</li>
+<li>Zadejte název relace. Navrhne se název relace načtené ve stránce Připojení, jinak jméno výchozího bucketu, nebo
+<code>S3-&lt;region&gt;</code>, pokud bucket není zadán. Pokud relace s tímto názvem už existuje, plugin se zeptá, zda ji
+přepsat. Ukládá se nejvýše 100 relací.</li>
+<li>Relaci použijete tak, že ve stromu vlevo otevřete stránku <strong>Uložené relace</strong>, na relaci dvakrát klepnete nebo ji
+vyberete a klepnete na <strong>Upravit</strong> (načte se do stránky Připojení) a klepnete na <strong>Připojit</strong>.</li>
 </ol>
+<p>Další tlačítka na stránce <strong>Uložené relace</strong>: <strong>Nový</strong> vyprázdní stránku Připojení,
+<strong>Přejmenovat</strong> změní název vybrané relace a <strong>Smazat</strong> po potvrzení odstraní vybranou relaci
+i s jejími zašifrovanými údaji.</p>
 <p>Uložená relace obsahuje ID přístupového klíče, tajný přístupový klíč, token relace (pokud je zadán), region, endpoint, výchozí
-bucket, výchozí cestu a volby HTTPS a stylu cesty. Tlačítko <strong>Uložit...</strong> ji hned zapíše do konfigurace Open Salamanderu
-(konfigurace pluginu, větev <code>Software\OpenSalamander\S3\Profiles</code>; v registru Windows, nebo v konfiguračním souboru,
-pokud Open Salamander ukládá konfiguraci do souboru).</p>
+bucket, výchozí cestu a volby HTTPS a stylu cesty. Relace se ukládají do konfigurace Open Salamanderu (konfigurace pluginu,
+větev <code>Software\OpenSalamander\S3\Profiles</code>). Pokud Open Salamander ukládá konfiguraci do registru Windows, změna se
+do něj zapíše hned; pokud ji ukládá do souboru, soubor se zapíše, až Open Salamander ukládá svou konfiguraci (například při
+ukončení).</p>
 <p>Tajný přístupový klíč a token relace se šifrují pomocí Windows DPAPI pro aktuálního uživatele Windows na tomto počítači;
 ostatní hodnoty se ukládají jako prostý text. Zašifrované údaje dokáže přečíst jen stejný uživatel Windows na stejném počítači:
 pokud konfiguraci přenesete k jinému uživateli nebo na jiný počítač, plugin vás při načtení takové relace upozorní a tajný klíč

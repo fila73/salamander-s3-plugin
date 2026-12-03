@@ -14,6 +14,10 @@ HIMAGELIST DFSImageList = NULL;
 bool ShowConnectDialog(HWND parent);
 
 static bool g_PwdShown = false;
+static std::string g_LoadedName; // saved session currently loaded into the Connection page ("" = none)
+
+#define S3_MAX_SESSION_NAME 200
+#define WM_APP_SHOW_UNREADABLE (WM_APP + 1)
 static std::vector<AwsProfile> g_AwsProfiles;
 
 BOOL InitFS()
@@ -238,40 +242,76 @@ static void LoadProfileToDialog(HWND hDlg, const S3Profile& prof)
     CheckDlgButton(hDlg, IDC_USESSL, prof.UseSSL ? BST_CHECKED : BST_UNCHECKED);
 }
 
+// Whole text of a dialog control, any length (STS session tokens can be several kilobytes).
+// The temporary buffer is wiped, because the control may hold a secret.
+static std::string GetDlgItemString(HWND hDlg, int id)
+{
+    HWND hCtrl = GetDlgItem(hDlg, id);
+    if (hCtrl == NULL)
+        return std::string();
+    int len = GetWindowTextLengthA(hCtrl);
+    if (len <= 0)
+        return std::string();
+    std::vector<char> buf((size_t)len + 1, 0);
+    int got = GetWindowTextA(hCtrl, buf.data(), len + 1);
+    std::string s(buf.data(), got > 0 ? (size_t)got : 0);
+    SecureZeroMemory(buf.data(), buf.size());
+    return s;
+}
+
 static void ReadProfileFromDialog(HWND hDlg, S3Profile& prof)
 {
-    char buf[512];
-    static char tokenBuf[8192]; // STS session tokens can be well over 1000 characters
+    prof.AccessKeyId = GetDlgItemString(hDlg, IDC_ACCESSKEY);
+    prof.SecretAccessKey = GetDlgItemString(hDlg, IDC_SECRETKEY);
+    prof.SessionToken = GetDlgItemString(hDlg, IDC_SESSIONTOKEN);
 
-    GetDlgItemTextA(hDlg, IDC_ACCESSKEY, buf, sizeof(buf));
-    prof.AccessKeyId = buf;
+    prof.Region = GetDlgItemString(hDlg, IDC_REGION);
+    if (prof.Region.empty())
+        prof.Region = "us-east-1";
 
-    GetDlgItemTextA(hDlg, IDC_SECRETKEY, buf, sizeof(buf));
-    prof.SecretAccessKey = buf;
-    SecureZeroMemory(buf, sizeof(buf));
-
-    GetDlgItemTextA(hDlg, IDC_SESSIONTOKEN, tokenBuf, sizeof(tokenBuf));
-    prof.SessionToken = tokenBuf;
-    SecureZeroMemory(tokenBuf, sizeof(tokenBuf));
-
-    GetDlgItemTextA(hDlg, IDC_REGION, buf, sizeof(buf));
-    prof.Region = buf;
-    if (prof.Region.empty()) prof.Region = "us-east-1";
-
-    GetDlgItemTextA(hDlg, IDC_ENDPOINT, buf, sizeof(buf));
-    prof.Endpoint = buf;
-
-    GetDlgItemTextA(hDlg, IDC_BUCKET, buf, sizeof(buf));
-    prof.InitialBucket = buf;
-
-    GetDlgItemTextA(hDlg, IDC_PATH, buf, sizeof(buf));
-    prof.InitialPath = buf;
+    prof.Endpoint = GetDlgItemString(hDlg, IDC_ENDPOINT);
+    prof.InitialBucket = GetDlgItemString(hDlg, IDC_BUCKET);
+    prof.InitialPath = GetDlgItemString(hDlg, IDC_PATH);
 
     prof.PathStyle = (IsDlgButtonChecked(hDlg, IDC_PATHSTYLE) == BST_CHECKED);
     prof.UseSSL = (IsDlgButtonChecked(hDlg, IDC_USESSL) == BST_CHECKED);
 }
 
-static void PopulateSavedSessions(HWND hDlg)
+// A stored secret that cannot be decrypted here (other Windows user or computer) is kept only for the same
+// access key and only while the user leaves the field empty. A new secret key makes an undecryptable session
+// token stale: it is dropped too (its blob is deleted on save).
+static void CarryOverUnreadable(S3Profile& prof, const S3Profile& old)
+{
+    bool sameKey = (prof.AccessKeyId == old.AccessKeyId);
+    bool newSecret = !prof.SecretAccessKey.empty() &&
+                     (old.SecretUnreadable || prof.SecretAccessKey != old.SecretAccessKey);
+    prof.SecretUnreadable = sameKey && old.SecretUnreadable && prof.SecretAccessKey.empty();
+    prof.SecretBlob = prof.SecretUnreadable ? old.SecretBlob : std::vector<unsigned char>();
+    prof.TokenUnreadable = sameKey && old.TokenUnreadable && prof.SessionToken.empty() && !newSecret;
+    prof.TokenBlob = prof.TokenUnreadable ? old.TokenBlob : std::vector<unsigned char>();
+}
+
+static int FindSavedSession(const std::string& name)
+{
+    for (int i = 0; i < S3SavedProfileCount; i++)
+    {
+        if (S3SavedProfiles[i].Name == name)
+            return i;
+    }
+    return -1;
+}
+
+static void RemoveSavedSession(int index)
+{
+    if (index < 0 || index >= S3SavedProfileCount)
+        return;
+    for (int i = index; i + 1 < S3SavedProfileCount; i++)
+        S3SavedProfiles[i] = S3SavedProfiles[i + 1];
+    S3SavedProfiles[S3SavedProfileCount - 1] = S3Profile();
+    S3SavedProfileCount--;
+}
+
+static void PopulateSavedSessions(HWND hDlg, int select = 0)
 {
     HWND hList = GetDlgItem(hDlg, IDC_SESSIONS);
     SendMessage(hList, LB_RESETCONTENT, 0, 0);
@@ -280,7 +320,120 @@ static void PopulateSavedSessions(HWND hDlg)
         SendMessageA(hList, LB_ADDSTRING, 0, (LPARAM)S3SavedProfiles[i].Name.c_str());
     }
     if (S3SavedProfileCount > 0)
-        SendMessage(hList, LB_SETCURSEL, 0, 0);
+    {
+        if (select < 0)
+            select = 0;
+        if (select >= S3SavedProfileCount)
+            select = S3SavedProfileCount - 1;
+        SendMessage(hList, LB_SETCURSEL, select, 0);
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Session name prompt (IDD_INPUT)
+
+struct CSessionNameParams
+{
+    const char* Title;
+    std::string* Name;
+};
+
+static INT_PTR CALLBACK SessionNameDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+    switch (uMsg)
+    {
+    case WM_INITDIALOG:
+    {
+        CSessionNameParams* p = (CSessionNameParams*)lParam;
+        SetWindowLongPtr(hDlg, DWLP_USER, (LONG_PTR)p);
+        PluginDarkMode_ApplyTitleBar(hDlg);
+        SetWindowTextA(hDlg, p->Title);
+        SetDlgItemTextA(hDlg, IDC_INPUTPROMPT, LoadStr(IDS_SESS_NAME_PROMPT));
+        SendDlgItemMessage(hDlg, IDC_INPUTVAL, EM_LIMITTEXT, S3_MAX_SESSION_NAME, 0);
+        SetDlgItemTextA(hDlg, IDC_INPUTVAL, p->Name->c_str());
+        SendDlgItemMessage(hDlg, IDC_INPUTVAL, EM_SETSEL, 0, -1);
+        SetFocus(GetDlgItem(hDlg, IDC_INPUTVAL));
+        return FALSE; // focus set
+    }
+
+    case WM_THEMECHANGED:
+    case WM_SETTINGCHANGE:
+        PluginDarkMode_HandleThemeMessage(hDlg, uMsg, lParam);
+        return TRUE;
+
+    case WM_CTLCOLORDLG:
+    case WM_CTLCOLORSTATIC:
+    case WM_CTLCOLORBTN:
+    case WM_CTLCOLOREDIT:
+    {
+        LRESULT brush = 0;
+        if (PluginDarkMode_HandleCtlColor(uMsg, wParam, lParam, &brush))
+            return (INT_PTR)brush;
+        break;
+    }
+
+    case WM_COMMAND:
+        if (LOWORD(wParam) == IDOK)
+        {
+            CSessionNameParams* p = (CSessionNameParams*)GetWindowLongPtr(hDlg, DWLP_USER);
+            std::string name = GetDlgItemString(hDlg, IDC_INPUTVAL);
+            size_t b = name.find_first_not_of(" \t");
+            size_t e = name.find_last_not_of(" \t");
+            name = (b == std::string::npos) ? std::string() : name.substr(b, e - b + 1);
+            if (name.empty())
+            {
+                SalamanderGeneral->SalMessageBox(hDlg, LoadStr(IDS_SESS_NAME_EMPTY), LoadStr(IDS_PLUGINNAME),
+                                                 MB_OK | MB_ICONEXCLAMATION);
+                SetFocus(GetDlgItem(hDlg, IDC_INPUTVAL));
+                return TRUE;
+            }
+            *p->Name = name;
+            EndDialog(hDlg, IDOK);
+            return TRUE;
+        }
+        if (LOWORD(wParam) == IDCANCEL)
+        {
+            EndDialog(hDlg, IDCANCEL);
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
+// Asks for a session name; 'name' is the proposed name on input. Returns false on Cancel.
+static bool AskSessionName(HWND parent, int titleId, std::string& name)
+{
+    CSessionNameParams p;
+    char title[200];
+    lstrcpynA(title, LoadStr(titleId), sizeof(title));
+    p.Title = title;
+    p.Name = &name;
+    return DialogBoxParamA(HLanguage, MAKEINTRESOURCEA(IDD_INPUT), parent, SessionNameDlgProc, (LPARAM)&p) == IDOK;
+}
+
+static bool ConfirmSessionMsg(HWND parent, int fmtId, const std::string& name)
+{
+    std::vector<char> msg(strlen(LoadStr(fmtId)) + name.size() + 16);
+    _snprintf_s(msg.data(), msg.size(), _TRUNCATE, LoadStr(fmtId), name.c_str());
+    return SalamanderGeneral->SalMessageBox(parent, msg.data(), LoadStr(IDS_PLUGINNAME),
+                                            MB_YESNO | MB_ICONQUESTION) == IDYES;
+}
+
+static void ShowSaveResult(HWND hDlg, bool saved, bool reportSuccess)
+{
+    if (!saved)
+        SalamanderGeneral->SalMessageBox(hDlg, LoadStr(IDS_MSG_SAVE_FAILED), LoadStr(IDS_PLUGINNAME), MB_OK | MB_ICONEXCLAMATION);
+    else if (reportSuccess)
+        SalamanderGeneral->SalMessageBox(hDlg, LoadStr(IDS_MSG_SAVED), LoadStr(IDS_PLUGINNAME), MB_OK | MB_ICONINFORMATION);
+}
+
+static void ShowUnreadableWarning(HWND hDlg, const S3Profile& prof)
+{
+    std::vector<char> msg(strlen(LoadStr(IDS_SECRET_UNREADABLE)) + prof.Name.size() + 16);
+    _snprintf_s(msg.data(), msg.size(), _TRUNCATE, LoadStr(IDS_SECRET_UNREADABLE), prof.Name.c_str());
+    SalamanderGeneral->SalMessageBox(hDlg, msg.data(), LoadStr(IDS_PLUGINNAME), MB_OK | MB_ICONWARNING);
+    SetFocus(GetDlgItem(hDlg, IDC_SECRETKEY));
 }
 
 static void ShowConnectPage(HWND hDlg, int page)
@@ -290,9 +443,9 @@ static void ShowConnectPage(HWND hDlg, int page)
     while (hChild != NULL)
     {
         int id = GetDlgCtrlID(hChild);
-        if (id != IDC_CATTREE && id != IDOK && id != IDC_SESS_SAVE && id != IDC_SESS_SAVECUR && id != IDCANCEL)
+        if (id != IDC_CATTREE && id != IDOK && id != IDC_SESS_SAVE && id != IDCANCEL && id != IDHELP)
         {
-            if (id == IDC_SESSIONS || id == IDC_SESS_NEW || id == IDC_SESS_EDIT ||
+            if (id == IDC_SESSIONS || id == IDC_SESS_NEW || id == IDC_SESS_EDIT || id == IDC_SESS_SAVECUR ||
                 id == IDC_SESS_DELETE || id == IDC_SESS_RENAME)
             {
                 ShowWindow(hChild, showPage0 ? SW_HIDE : SW_SHOW);
@@ -314,6 +467,30 @@ static void ShowConnectPage(HWND hDlg, int page)
         SetFocus(GetDlgItem(hDlg, IDC_SESSIONS));
     }
     InvalidateRect(hDlg, NULL, TRUE);
+}
+
+// Switches to the Connection page through the tree (TVN_SELCHANGED shows the page).
+static void SelectConnectionPage(HWND hDlg)
+{
+    HWND hTree = GetDlgItem(hDlg, IDC_CATTREE);
+    TreeView_SelectItem(hTree, TreeView_GetRoot(hTree));
+}
+
+static int GetSelectedSession(HWND hDlg)
+{
+    int sel = (int)SendDlgItemMessage(hDlg, IDC_SESSIONS, LB_GETCURSEL, 0, 0);
+    return (sel >= 0 && sel < S3SavedProfileCount) ? sel : -1;
+}
+
+// Loads saved session 'index' into the Connection page (Edit button, double-click).
+static void LoadSavedSession(HWND hDlg, int index)
+{
+    S3ActiveProfile = S3SavedProfiles[index];
+    g_LoadedName = S3ActiveProfile.Name;
+    SelectConnectionPage(hDlg);
+    LoadProfileToDialog(hDlg, S3ActiveProfile);
+    if (S3ActiveProfile.SecretUnreadable || S3ActiveProfile.TokenUnreadable)
+        ShowUnreadableWarning(hDlg, S3ActiveProfile);
 }
 
 static INT_PTR CALLBACK ConnectDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
@@ -344,9 +521,15 @@ static INT_PTR CALLBACK ConnectDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
         TreeView_SelectItem(hTree, hItemConn);
         ShowConnectPage(hDlg, 0);
 
+        g_PwdShown = false; // edit controls start masked (ES_PASSWORD)
+        g_LoadedName.clear();
         if (!S3ActiveProfile.AccessKeyId.empty())
         {
             LoadProfileToDialog(hDlg, S3ActiveProfile);
+            if (FindSavedSession(S3ActiveProfile.Name) >= 0)
+                g_LoadedName = S3ActiveProfile.Name;
+            if (S3ActiveProfile.SecretUnreadable || S3ActiveProfile.TokenUnreadable)
+                PostMessage(hDlg, WM_APP_SHOW_UNREADABLE, 0, 0); // after the dialog is shown
         }
         else if (!g_AwsProfiles.empty())
         {
@@ -369,6 +552,10 @@ static INT_PTR CALLBACK ConnectDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
         }
         return TRUE;
     }
+
+    case WM_APP_SHOW_UNREADABLE:
+        ShowUnreadableWarning(hDlg, S3ActiveProfile);
+        return TRUE;
 
     case WM_THEMECHANGED:
     case WM_SETTINGCHANGE:
@@ -450,23 +637,86 @@ static INT_PTR CALLBACK ConnectDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
         {
             if (HIWORD(wParam) == LBN_DBLCLK)
             {
-                int sel = (int)SendDlgItemMessage(hDlg, IDC_SESSIONS, LB_GETCURSEL, 0, 0);
-                if (sel >= 0 && sel < S3SavedProfileCount)
-                {
-                    S3ActiveProfile = S3SavedProfiles[sel];
-                    HWND hTree = GetDlgItem(hDlg, IDC_CATTREE);
-                    HTREEITEM hRoot = TreeView_GetRoot(hTree);
-                    TreeView_SelectItem(hTree, hRoot);
-                    LoadProfileToDialog(hDlg, S3ActiveProfile);
-                    if (S3ActiveProfile.SecretUnreadable || S3ActiveProfile.TokenUnreadable)
-                    {
-                        char msg[1024];
-                        snprintf(msg, sizeof(msg), LoadStr(IDS_SECRET_UNREADABLE), S3ActiveProfile.Name.c_str());
-                        SalamanderGeneral->SalMessageBox(hDlg, msg, LoadStr(IDS_PLUGINNAME), MB_OK | MB_ICONWARNING);
-                        SetFocus(GetDlgItem(hDlg, IDC_SECRETKEY));
-                    }
-                }
+                int sel = GetSelectedSession(hDlg);
+                if (sel >= 0)
+                    LoadSavedSession(hDlg, sel);
             }
+            return TRUE;
+        }
+
+        case IDC_SESS_EDIT:
+        {
+            int sel = GetSelectedSession(hDlg);
+            if (sel >= 0)
+                LoadSavedSession(hDlg, sel);
+            else
+                SalamanderGeneral->SalMessageBox(hDlg, LoadStr(IDS_SESS_NONE_SELECTED), LoadStr(IDS_PLUGINNAME), MB_OK | MB_ICONINFORMATION);
+            return TRUE;
+        }
+
+        case IDC_SESS_NEW:
+        {
+            // Empty Connection page with defaults (manual credentials, us-east-1, "/", HTTPS).
+            g_LoadedName.clear();
+            S3ActiveProfile = S3Profile();
+            SendDlgItemMessage(hDlg, IDC_PROFILES_COMBO, CB_SETCURSEL, 0, 0);
+            SelectConnectionPage(hDlg);
+            LoadProfileToDialog(hDlg, S3Profile());
+            SetFocus(GetDlgItem(hDlg, IDC_ACCESSKEY));
+            return TRUE;
+        }
+
+        case IDC_SESS_DELETE:
+        {
+            int sel = GetSelectedSession(hDlg);
+            if (sel < 0)
+            {
+                SalamanderGeneral->SalMessageBox(hDlg, LoadStr(IDS_SESS_NONE_SELECTED), LoadStr(IDS_PLUGINNAME), MB_OK | MB_ICONINFORMATION);
+                return TRUE;
+            }
+            std::string name = S3SavedProfiles[sel].Name;
+            if (!ConfirmSessionMsg(hDlg, IDS_SESS_DELETE_CONFIRM, name))
+                return TRUE;
+            RemoveSavedSession(sel);
+            if (g_LoadedName == name)
+                g_LoadedName.clear();
+            bool saved = S3SaveProfilesNow(); // rewrites ProfileN keys and deletes the now unused ones
+            PopulateSavedSessions(hDlg, sel);
+            SetFocus(GetDlgItem(hDlg, IDC_SESSIONS));
+            ShowSaveResult(hDlg, saved, false);
+            return TRUE;
+        }
+
+        case IDC_SESS_RENAME:
+        {
+            int sel = GetSelectedSession(hDlg);
+            if (sel < 0)
+            {
+                SalamanderGeneral->SalMessageBox(hDlg, LoadStr(IDS_SESS_NONE_SELECTED), LoadStr(IDS_PLUGINNAME), MB_OK | MB_ICONINFORMATION);
+                return TRUE;
+            }
+            std::string oldName = S3SavedProfiles[sel].Name;
+            std::string name = oldName;
+            if (!AskSessionName(hDlg, IDS_SESS_RENAME_TITLE, name) || name == oldName)
+                return TRUE;
+            int other = FindSavedSession(name);
+            if (other >= 0)
+            {
+                if (!ConfirmSessionMsg(hDlg, IDS_SESS_OVERWRITE, name))
+                    return TRUE;
+                RemoveSavedSession(other);
+                if (other < sel)
+                    sel--;
+            }
+            S3SavedProfiles[sel].Name = name;
+            if (g_LoadedName == oldName)
+                g_LoadedName = name;
+            if (S3ActiveProfile.Name == oldName)
+                S3ActiveProfile.Name = name;
+            bool saved = S3SaveProfilesNow();
+            PopulateSavedSessions(hDlg, sel);
+            SetFocus(GetDlgItem(hDlg, IDC_SESSIONS));
+            ShowSaveResult(hDlg, saved, false);
             return TRUE;
         }
 
@@ -475,48 +725,51 @@ static INT_PTR CALLBACK ConnectDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
         {
             S3Profile prof;
             ReadProfileFromDialog(hDlg, prof);
-            char nameBuf[128] = "Default";
-            if (!prof.Name.empty())
-                lstrcpynA(nameBuf, prof.Name.c_str(), sizeof(nameBuf));
-            else if (!prof.InitialBucket.empty())
-                snprintf(nameBuf, sizeof(nameBuf), "%s", prof.InitialBucket.c_str());
-            else if (!prof.Region.empty())
-                snprintf(nameBuf, sizeof(nameBuf), "S3-%s", prof.Region.c_str());
 
-            prof.Name = nameBuf;
-            int found = -1;
-            for (int i = 0; i < S3SavedProfileCount; i++)
-            {
-                if (S3SavedProfiles[i].Name == prof.Name)
-                {
-                    found = i;
-                    break;
-                }
-            }
+            // Proposed name: the session loaded into the page, else the initial bucket, else "S3-<region>".
+            std::string name = g_LoadedName;
+            if (name.empty())
+                name = !prof.InitialBucket.empty() ? prof.InitialBucket : "S3-" + prof.Region;
+            if (!AskSessionName(hDlg, IDS_SESS_SAVE_TITLE, name))
+                return TRUE;
+            prof.Name = name;
+
+            int found = FindSavedSession(name);
             if (found >= 0)
             {
-                // A stored secret that cannot be decrypted here is kept unless a new one was entered.
-                const S3Profile& old = S3SavedProfiles[found];
-                prof.SecretUnreadable = old.SecretUnreadable && prof.SecretAccessKey.empty();
-                prof.TokenUnreadable = old.TokenUnreadable && prof.SessionToken.empty();
+                if (!ConfirmSessionMsg(hDlg, IDS_SESS_OVERWRITE, name))
+                    return TRUE;
+                CarryOverUnreadable(prof, S3SavedProfiles[found]);
                 S3SavedProfiles[found] = prof;
             }
             else if (S3SavedProfileCount < S3_MAX_PROFILES)
             {
                 S3SavedProfiles[S3SavedProfileCount++] = prof;
+                found = S3SavedProfileCount - 1;
             }
-            bool saved = S3SaveProfilesNow();
-            PopulateSavedSessions(hDlg);
-            if (saved)
-                SalamanderGeneral->SalMessageBox(hDlg, LoadStr(IDS_MSG_SAVED), LoadStr(IDS_PLUGINNAME), MB_OK | MB_ICONINFORMATION);
             else
-                SalamanderGeneral->SalMessageBox(hDlg, LoadStr(IDS_MSG_SAVE_FAILED), LoadStr(IDS_PLUGINNAME), MB_OK | MB_ICONEXCLAMATION);
+            {
+                char msg[512];
+                _snprintf_s(msg, _TRUNCATE, LoadStr(IDS_SESS_TOO_MANY), S3_MAX_PROFILES);
+                SalamanderGeneral->SalMessageBox(hDlg, msg, LoadStr(IDS_PLUGINNAME), MB_OK | MB_ICONEXCLAMATION);
+                return TRUE;
+            }
+            g_LoadedName = name;
+            if (S3ActiveProfile.Name == name)
+                S3ActiveProfile = prof;
+            bool saved = S3SaveProfilesNow();
+            PopulateSavedSessions(hDlg, found);
+            ShowSaveResult(hDlg, saved, true);
             return TRUE;
         }
 
         case IDOK:
         {
-            ReadProfileFromDialog(hDlg, S3ActiveProfile);
+            {
+                S3Profile prev = S3ActiveProfile;
+                ReadProfileFromDialog(hDlg, S3ActiveProfile);
+                CarryOverUnreadable(S3ActiveProfile, prev); // flags of the profile in use (warning on next open)
+            }
 
             if (S3ActiveProfile.AccessKeyId.empty() || S3ActiveProfile.SecretAccessKey.empty())
             {

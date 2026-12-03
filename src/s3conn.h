@@ -49,9 +49,12 @@ struct S3Profile
     bool FromAwsCredentials = false;
     std::string AwsProfileName;    // Name of section in ~/.aws/credentials
     // Saved sessions only: the stored DPAPI blob could not be decrypted (another Windows user or machine);
-    // the blob is kept on save unless a new value is entered.
+    // the blob is kept on save unless a new value is entered. The raw blob is held in memory so that it moves
+    // with the profile when the saved sessions are renumbered (delete) or renamed.
     bool SecretUnreadable = false;
     bool TokenUnreadable = false;
+    std::vector<unsigned char> SecretBlob; // valid only while SecretUnreadable
+    std::vector<unsigned char> TokenBlob;  // valid only while TokenUnreadable
 };
 
 typedef bool (*S3ProgressCallback)(uint64_t currentBytes, uint64_t totalBytes, void* userData);

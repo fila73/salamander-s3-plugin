@@ -29,7 +29,9 @@ bool S3EnsureConnected(HWND parent);
 // Profile loading & saving
 void S3LoadProfilesFromRegistry(HKEY rootKey, CSalamanderRegistryAbstract* registry);
 bool S3SaveProfilesToRegistry(HKEY rootKey, CSalamanderRegistryAbstract* registry);
-// Writes the saved sessions to the plugin configuration right away (via CallLoadOrSaveConfiguration).
+// Writes the saved sessions to the plugin configuration now (via CallLoadOrSaveConfiguration). With a registry
+// configuration this reaches the registry at once; with a configuration file, Salamander writes the file when it
+// saves its configuration (e.g. on exit).
 bool S3SaveProfilesNow();
 
 // Plugin menu operations

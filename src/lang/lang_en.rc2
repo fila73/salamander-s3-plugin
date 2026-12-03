@@ -38,4 +38,13 @@ STRINGTABLE
  IDS_HELP_NOT_FOUND,         "The help file s3.chm was not found.\n\nIt is expected in this folder:\n%s"
  IDS_SECRET_UNREADABLE,      "The saved secret of session ""%s"" cannot be decrypted. Saved secrets are protected for the Windows user and computer that saved them (for example, the configuration was moved to another user or machine).\n\nEnter the secret access key (and session token, if used) again. The stored value is kept until you save a new one."
  IDS_MSG_SAVE_FAILED,        "The session could not be saved to the Open Salamander configuration."
+ IDS_SESS_SAVE_TITLE,        "Save Session"
+ IDS_SESS_RENAME_TITLE,      "Rename Session"
+ IDS_SESS_NAME_PROMPT,       "&Session name:"
+ IDS_SESS_NAME_EMPTY,        "Enter a name for the session."
+ IDS_SESS_OVERWRITE,         "Overwrite saved session ""%s""?"
+ IDS_SESS_TOO_MANY,          "Too many saved sessions. At most %d sessions can be saved.\n\nDelete a session you no longer need, or save under the name of an existing session."
+ IDS_SESS_DELETE_CONFIRM,    "Delete saved session ""%s""?"
+ IDS_SESS_NONE_SELECTED,     "Select a saved session first."
+ IDS_HELP_NO_HHCTRL,         "Unable to open the help: the HTML Help component (hhctrl.ocx) is not available."
 }

@@ -20,16 +20,20 @@
 <ol>
 <li>Fill in the Connection page and click <strong>Save...</strong> (or <strong>Save Current</strong> on the
 <strong>Saved Sessions</strong> page).</li>
-<li>The session is stored under the name of the initial bucket, or <code>S3-&lt;region&gt;</code> if no bucket
-is set. Saving again under the same name overwrites the previous entry. At most 100 sessions
-are stored.</li>
-<li>To use a session, open the <strong>Saved Sessions</strong> page in the tree on the left, double-click the session (it is loaded into the
-Connection page) and click <strong>Connect</strong>.</li>
+<li>Enter a name for the session. The proposed name is the name of the session loaded into the Connection page, otherwise
+the initial bucket, or <code>S3-&lt;region&gt;</code> if no bucket is set. If a session with that name already exists, the
+plugin asks whether to overwrite it. At most 100 sessions are stored.</li>
+<li>To use a session, open the <strong>Saved Sessions</strong> page in the tree on the left, double-click the session or select it
+and click <strong>Edit</strong> (it is loaded into the Connection page), and click <strong>Connect</strong>.</li>
 </ol>
+<p>Other buttons on the <strong>Saved Sessions</strong> page: <strong>New</strong> clears the Connection page,
+<strong>Rename</strong> gives the selected session another name, and <strong>Delete</strong> removes the selected session
+(after confirmation) including its encrypted secrets.</p>
 <p>A saved session contains the access key, the secret access key, the session token (if entered), region, endpoint, initial
-bucket, initial path, and the HTTPS and path-style options. <strong>Save...</strong> writes it to Open Salamander's configuration
-immediately (the plugin's configuration, <code>Software\OpenSalamander\S3\Profiles</code> branch; in the Windows registry, or in
-the configuration file if Open Salamander keeps its configuration in a file).</p>
+bucket, initial path, and the HTTPS and path-style options. Sessions are stored in Open Salamander's configuration (the
+plugin's configuration, <code>Software\OpenSalamander\S3\Profiles</code> branch). If Open Salamander keeps its configuration in the
+Windows registry, the change is written there right away; if it keeps its configuration in a file, the file is written when
+Open Salamander saves its configuration (for example when it exits).</p>
 <p>The secret access key and the session token are encrypted with Windows DPAPI for the current Windows user on this computer;
 other values are stored as plain text. Encrypted secrets can be read only by the same Windows user on the same computer: if the
 configuration is moved to another user or computer, the plugin warns you when you load such a session, and you have to enter the
