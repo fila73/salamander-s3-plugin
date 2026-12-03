@@ -39,7 +39,7 @@ BOOL WINAPI CPluginInterfaceForMenuExt::ExecuteMenuItem(CSalamanderForOperations
     }
     case MENUCMD_HELP:
     {
-        SalamanderGeneral->OpenHtmlHelp(parent, HHCDisplayContext, IDD_CONNECT, FALSE);
+        SalamanderGeneral->OpenHtmlHelp(parent, HHCDisplayTOC, 0, FALSE);
         return FALSE;
     }
     case MENUCMD_CALCSIZE:
@@ -57,8 +57,8 @@ BOOL WINAPI CPluginInterfaceForMenuExt::ExecuteMenuItem(CSalamanderForOperations
 
 BOOL WINAPI CPluginInterfaceForMenuExt::HelpForMenuItem(HWND parent, int id)
 {
-    // F1 on a plugin menu item: all items are described in the user guide
-    SalamanderGeneral->OpenHtmlHelp(parent, HHCDisplayContext, IDD_CONNECT, FALSE);
+    // F1 on a plugin menu item: open the plugin help (table of contents)
+    SalamanderGeneral->OpenHtmlHelp(parent, HHCDisplayTOC, 0, FALSE);
     return TRUE;
 }
 
