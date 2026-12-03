@@ -1,0 +1,87 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>S3-compatible services</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="../salamander_help.css" />
+<link rel="stylesheet" type="text/css" href="../salamander_help_shared.css" />
+<link rel="stylesheet" type="text/css" href="../s3_help.css" />
+</head>
+
+<body>
+<div id="help_page">
+<div class="header">Open Salamander: Plugins: Amazon S3: S3-compatible services</div>
+<div class="page">
+<h1>S3-compatible services</h1>
+<p>The plugin speaks the standard S3 REST API, so it also works with other providers. Compared with Amazon S3 you have to
+fill in <strong>Custom Endpoint</strong> and usually the <strong>Region</strong> the provider gives you.</p>
+
+<h2>Fields that matter</h2>
+<ul>
+<li><strong>Custom Endpoint</strong> &ndash; the address of the provider. It may be a host name (<code>s3.example.com</code>),
+a host name with a port (<code>minio.local:9000</code>) or a full URL (<code>https://s3.example.com</code>,
+<code>http://192.168.1.10:9000</code>). A <code>http://</code> or <code>https://</code> prefix selects the protocol; without
+a prefix the <strong>Use HTTPS / SSL</strong> checkbox decides. The default ports are 443 (HTTPS) and 80 (HTTP). A path after the
+host name is used as a base path.</li>
+<li><strong>Region</strong> &ndash; used in the request signature. Use the value from the provider's documentation. If the provider
+does not care, use <code>us-east-1</code>.</li>
+<li><strong>Path-Style addressing</strong> &ndash; for any endpoint other than <code>amazonaws.com</code> the plugin always
+places the bucket in the path (<code>https://host/bucket/key</code>), so the checkbox makes no difference.</li>
+<li><strong>Access Key ID / Secret Access Key</strong> &ndash; created in the provider's console; see below.</li>
+<li><strong>Session token</strong> &ndash; not supported in the Connect dialog.</li>
+</ul>
+
+<h2>MinIO</h2>
+<ol>
+<li>Open the MinIO Console (typically <code>http://server:9001</code>) and sign in.</li>
+<li>Choose <strong>Access Keys</strong> and click <strong>Create access key</strong>. Restrict it with a policy if needed.</li>
+<li>Copy the <strong>Access Key</strong> and the <strong>Secret Key</strong> before you click <strong>Create</strong>; the secret cannot be shown later.</li>
+<li>In the plugin: <strong>Custom Endpoint</strong> = the S3 API address (typically <code>http://server:9000</code>, not the console
+port), <strong>Region</strong> = <code>us-east-1</code> (or the region configured in MinIO).
+If MinIO uses a self-signed certificate, Windows must trust it, otherwise the connection fails.</li>
+</ol>
+
+<h2>Backblaze B2</h2>
+<ol>
+<li>Sign in to Backblaze and open <strong>Application Keys</strong> (under <strong>Account</strong> or <strong>App Keys</strong>).</li>
+<li>Click <strong>Add a New Application Key</strong>. Enter a name, optionally restrict it to one bucket, choose the access type and click
+<strong>Create New Key</strong>.</li>
+<li>Copy the <strong>keyID</strong> (this is the Access Key ID) and the <strong>applicationKey</strong> (this is the
+Secret Access Key). The application key is shown only once. Do not use the master application key.</li>
+<li>Open <strong>Buckets</strong>, find your bucket and note its <strong>Endpoint</strong>, for example
+<code>s3.us-west-004.backblazeb2.com</code>. The region is the middle part, here <code>us-west-004</code>.</li>
+<li>In the plugin: <strong>Custom Endpoint</strong> = the endpoint, <strong>Region</strong> = the region from it, and enter the bucket name
+in <strong>Initial Bucket</strong> (a key restricted to one bucket cannot list all buckets).</li>
+</ol>
+
+<h2>Wasabi</h2>
+<ol>
+<li>Sign in to the Wasabi console and open <strong>Access Keys</strong>. Create the key preferably for a sub-user whose policy is limited to your bucket.</li>
+<li>Click <strong>Create Access Key</strong> and save both the <strong>Access Key</strong> and the <strong>Secret Key</strong> (you can download them as a CSV file); the secret is
+shown only once.</li>
+<li>The endpoint depends on the region of the bucket, for example <code>s3.eu-central-1.wasabisys.com</code> or
+<code>s3.us-east-1.wasabisys.com</code>. The region is the part after <code>s3.</code>.</li>
+<li>In the plugin: <strong>Custom Endpoint</strong> = <code>https://s3.eu-central-1.wasabisys.com</code>, <strong>Region</strong> =
+<code>eu-central-1</code>.</li>
+</ol>
+
+<h2>Other providers</h2>
+<p>Look in the provider's documentation or console for the <strong>S3 endpoint</strong> (sometimes called service URL), the
+<strong>region</strong> and a way to create an <strong>access key pair</strong>. Typical examples:</p>
+<ul>
+<li><strong>Cloudflare R2</strong> &ndash; an R2 API token creates an access key pair; the endpoint is
+<code>https://&lt;account-id&gt;.r2.cloudflarestorage.com</code>, the region <code>auto</code>.</li>
+<li><strong>DigitalOcean Spaces</strong> &ndash; <em>API</em>, <em>Spaces Keys</em>; endpoint <code>https://&lt;region&gt;.digitaloceanspaces.com</code>,
+for example region <code>fra1</code>.</li>
+<li><strong>Linode / Akamai Object Storage</strong> &ndash; <em>Object Storage</em>, <em>Access Keys</em>; endpoint
+<code>https://&lt;region&gt;.linodeobjects.com</code>.</li>
+<li><strong>Ceph RGW, LocalStack</strong> &ndash; your own server address; the keys come from <code>radosgw-admin</code>, or are any
+values for LocalStack (for example <code>test</code> and <code>test</code>) with the endpoint <code>http://localhost:4566</code>.</li>
+</ul>
+<p>The exact console wording and endpoints of these providers change; check the provider's current documentation.
+Only the generic S3 operations described in <a href="browsing.htm">Browsing and file operations</a> are used.</p>
+</div>
+<div class="footer">&#169; 2026 Open Salamander Authors &amp; fila-73</div>
+</div>
+</body>
+</html>

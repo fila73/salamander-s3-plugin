@@ -1,0 +1,48 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="cs" lang="cs">
+<head>
+<title>Úvod</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="../salamander_help.css" />
+<link rel="stylesheet" type="text/css" href="../salamander_help_shared.css" />
+<link rel="stylesheet" type="text/css" href="../s3_help.css" />
+</head>
+
+<body>
+<div id="help_page">
+<div class="header">Open Salamander: Pluginy: Amazon S3: Úvod</div>
+<div class="page">
+<h1>Plugin Amazon S3</h1>
+<p>Plugin <strong>Amazon S3</strong> přidává do Open Salamanderu souborový systém, který umožňuje procházet
+buckety a objekty v <strong>Amazon S3</strong> i v úložištích kompatibilních s S3 (MinIO, Cloudflare R2,
+Wasabi, Backblaze B2, Ceph, DigitalOcean Spaces, Linode Object Storage, LocalStack a další) stejně jako
+disk. Buckety se zobrazují jako složky nejvyšší úrovně, předpony klíčů jako složky a objekty jako soubory.
+Soubory můžete kopírovat mezi diskem a bucketem, mazat a přejmenovávat objekty, vytvářet složky a buckety
+a zjišťovat velikost složky.</p>
+
+<p>Požadavky se podepisují pomocí AWS Signature Version 4 a odesílají se přes HTTPS (nebo prostý HTTP, pokud
+tak zvolíte) pomocí síťových služeb Windows, takže se respektuje systémové nastavení proxy.</p>
+
+<h2>Co budete potřebovat</h2>
+<ul>
+<li><strong>ID přístupového klíče</strong> (Access Key ID) a <strong>tajný přístupový klíč</strong> (Secret Access Key),
+které mají oprávnění pracovat s daným bucketem. Viz <a href="aws_credentials.htm">Získání přístupových údajů AWS</a>
+pro Amazon S3 nebo <a href="s3_compatible.htm">Služby kompatibilní s S3</a> pro ostatní poskytovatele.</li>
+<li><strong>Region</strong> vašeho bucketu (u Amazon S3) nebo adresu <strong>koncového bodu</strong> (endpointu) vašeho
+poskytovatele.</li>
+</ul>
+
+<h2>Kam dál</h2>
+<ul>
+<li><a href="connecting.htm">Připojení</a> &ndash; první připojení a dialog Připojení.</li>
+<li><a href="aws_credentials.htm">Získání přístupových údajů AWS</a> &ndash; postup krok za krokem: uživatel IAM, přístupový klíč a minimální politika.</li>
+<li><a href="s3_compatible.htm">Služby kompatibilní s S3</a> &ndash; endpoint, region a styl adresování pro MinIO, Backblaze B2, Wasabi a další.</li>
+<li><a href="browsing.htm">Procházení a práce se soubory</a></li>
+<li><a href="configuration.htm">Nastavení a uložené relace</a></li>
+<li><a href="troubleshooting.htm">Řešení potíží</a></li>
+</ul>
+</div>
+<div class="footer">&#169; 2026 Open Salamander Authors &amp; fila-73</div>
+</div>
+</body>
+</html>

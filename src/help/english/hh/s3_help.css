@@ -1,0 +1,6 @@
+/* Additions for the S3 plugin help */
+pre { background: #f4f4f4; border: 1px solid #cccccc; padding: 0.5em; font-family: Consolas, "Courier New", monospace; font-size: 110%; overflow: auto; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 110%; }
+table { border-collapse: collapse; margin: 0.5em 0; }
+th { background: #e6f0fa; text-align: left; }
+td, th { vertical-align: top; }

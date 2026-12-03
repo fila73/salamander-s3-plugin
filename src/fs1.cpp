@@ -513,12 +513,20 @@ static INT_PTR CALLBACK ConnectDlgProc(HWND hDlg, UINT uMsg, WPARAM wParam, LPAR
             return TRUE;
         }
 
+        case IDHELP:
+            SalamanderGeneral->OpenHtmlHelp(hDlg, HHCDisplayContext, IDD_CONNECT, FALSE);
+            return TRUE;
+
         case IDCANCEL:
             EndDialog(hDlg, IDCANCEL);
             return TRUE;
         }
         break;
     }
+
+    case WM_HELP:
+        SalamanderGeneral->OpenHtmlHelp(hDlg, HHCDisplayContext, IDD_CONNECT, FALSE);
+        return TRUE;
     }
     return FALSE;
 }

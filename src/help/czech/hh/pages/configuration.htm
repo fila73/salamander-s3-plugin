@@ -1,0 +1,50 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="cs" lang="cs">
+<head>
+<title>Nastavení a uložené relace</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="../salamander_help.css" />
+<link rel="stylesheet" type="text/css" href="../salamander_help_shared.css" />
+<link rel="stylesheet" type="text/css" href="../s3_help.css" />
+</head>
+
+<body>
+<div id="help_page">
+<div class="header">Open Salamander: Pluginy: Amazon S3: Nastavení a uložené relace</div>
+<div class="page">
+<h1>Nastavení a uložené relace</h1>
+<p>Plugin nemá samostatný dialog nastavení; vše se nastavuje v
+<a href="connecting.htm">dialogu Připojení</a>. Příkaz <strong>Konfigurace</strong> ve Správci pluginů zobrazí jen okno O programu.</p>
+
+<h2>Uložené relace</h2>
+<ol>
+<li>Vyplňte stránku Připojení a klepněte na <strong>Uložit...</strong> (nebo na <strong>Uložit Current</strong> na stránce
+<strong>Uložené relace</strong>).</li>
+<li>Relace se uloží pod jménem výchozího bucketu, nebo <code>S3-&lt;region&gt;</code>, pokud bucket není
+zadán. Opětovné uložení pod stejným jménem předchozí záznam přepíše. Ukládá se nejvýše 100 relací.</li>
+<li>Relaci použijete tak, že ve stromu vlevo otevřete stránku <strong>Uložené relace</strong>, dvakrát na ni klepnete (načte se do
+stránky Připojení) a klepnete na <strong>Připojit</strong>.</li>
+</ol>
+<p>Uložená relace obsahuje přístupový klíč, <strong>tajný přístupový klíč (uložený jako prostý text)</strong>, region, endpoint, výchozí
+bucket a volby HTTPS a stylu cesty. Data jsou uložena v konfiguraci pluginu v registru Windows
+(větev <code>Software\OpenSalamander\S3\Profiles</code>). Kdokoli, kdo může číst váš registr, přečte i tajný klíč.
+Pokud to není přijatelné, použijte omezeného uživatele IAM, nebo relace neukládejte a použijte profil AWS CLI.</p>
+
+<h2>Profily AWS CLI</h2>
+<p>Profily se načítají ze souborů <code>%USERPROFILE%\.aws\credentials</code> a <code>%USERPROFILE%\.aws\config</code> při každém
+otevření dialogu Připojení nebo po klepnutí na <strong>Načíst</strong>. Umístění souborů přepisují proměnné prostředí
+<code>AWS_SHARED_CREDENTIALS_FILE</code> a <code>AWS_CONFIG_FILE</code>.</p>
+<pre>[default]
+aws_access_key_id = AKIA...
+aws_secret_access_key = ...
+region = eu-central-1</pre>
+
+<h2>Nápověda a jazyk</h2>
+<p>Nápověda pluginu <code>s3.chm</code> se instaluje do složky <code>help\english</code> nebo <code>help\czech</code>
+Open Salamanderu podle jazyka samotného Salamanderu. Jazyk dialogů pluginu se bere ze složky <code>lang</code>
+pluginu (<code>english.slg</code>, <code>czech.slg</code>).</p>
+</div>
+<div class="footer">&#169; 2026 Open Salamander Authors &amp; fila-73</div>
+</div>
+</body>
+</html>

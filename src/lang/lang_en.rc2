@@ -12,6 +12,7 @@ STRINGTABLE
  IDS_PLUGIN_DESCRIPTION,     "Amazon S3 & S3-compatible cloud object storage client."
  IDS_MENU_DISCONNECT,        "&Disconnect S3"
  IDS_MENU_EDITFILE,          "&Edit File (S3)"
+ IDS_MENU_HELP,              "&Help (S3)"
  IDS_MENU_CALCSIZE,          "Calculate &Folder Size"
  IDS_VIEWER_OPENWNDS,        "Some viewer windows are open. Do you want to close them?"
  IDS_TREE_CONNECTION,        "Connection"

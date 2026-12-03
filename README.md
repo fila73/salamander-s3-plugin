@@ -5,6 +5,8 @@ A standalone **Amazon S3** and S3-compatible cloud object storage filesystem plu
 > Copyright © 2026 fila-73  
 > Based on Open Salamander SDK.
 
+**Current version: 0.2.0** (file version of `s3.spl` / `.slg` is shown as `0.2 (x64)`; the trailing `.0` is omitted by the SDK version macro).
+
 ---
 
 ## Key Features
@@ -68,6 +70,20 @@ MSBuild src\vcxproj\s3.vcxproj /p:Configuration=Release /p:Platform=x64
 ```
 
 Output goes to `build\Release_x64\`: `s3.spl`, `lang\english.slg` and `lang\czech.slg`.
+
+The version is set in `srcersinfo.rh2` (`VERSINFO_MAJOR`, `VERSINFO_MINORA`, `VERSINFO_MINORB`) and must match the release tag (tag `v0.2.0` = `0 / 2 / 0`), because the updater compares the file version of `s3.spl` with its catalog.
+
+### Help
+
+The plugin has an in-plugin HTML Help (CHM) in English and Czech: a user guide, a step-by-step procedure for obtaining AWS credentials (IAM user, access key, minimal S3 policy), notes on S3-compatible services (MinIO, Backblaze B2, Wasabi, ...) and troubleshooting. It opens with the **Help** button / **F1** in the Connect dialog and with the **Help (S3)** item of the plugin menu.
+
+**Building help.** Requires HTML Help Workshop (`hhc.exe`; found in `%LOCALAPPDATA%\Programs\HTML Help Workshop` or `Program Files (x86)`, or set the `HHC` environment variable). Sources are in `src\help\english` and `src\help\czech` (UTF-8 pages; the Czech `.hhp/.hhc/.hhk` are Windows-1250 on purpose, as required by the compiler). Run:
+
+```powershell
+src\help\compile.bat
+```
+
+Output: `build\Release_x64\help\english\s3.chm` and `build\Release_x64\help\czech\s3.chm`. The `.chm` files are not committed. Open Salamander looks for the plugin help (`SetHelpFileName("s3.chm")`) in its own `help\<language>\` folder, so for a release copy them to `help\english\s3.chm` and `help\czech\s3.chm` next to Salamander's `help` folder (release layout: `s3\s3.spl`, `s3\lang\*.slg`, `help\english\s3.chm`, `help\czech\s3.chm`).
 
 ---
 

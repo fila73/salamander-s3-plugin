@@ -1,0 +1,73 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="cs" lang="cs">
+<head>
+<title>Procházení a práce se soubory</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="../salamander_help.css" />
+<link rel="stylesheet" type="text/css" href="../salamander_help_shared.css" />
+<link rel="stylesheet" type="text/css" href="../s3_help.css" />
+</head>
+
+<body>
+<div id="help_page">
+<div class="header">Open Salamander: Pluginy: Amazon S3: Procházení a práce se soubory</div>
+<div class="page">
+<h1>Procházení a práce se soubory</h1>
+
+<h2>Jak se S3 zobrazuje v panelu</h2>
+<ul>
+<li>Kořen připojení (<code>s3:/</code>) obsahuje seznam <strong>bucketů</strong>, ke kterým máte přístup.</li>
+<li>Uvnitř bucketu se předpony klíčů oddělené znakem <code>/</code> zobrazují jako <strong>složky</strong> a objekty jako
+<strong>soubory</strong>. S3 nemá skutečné složky; složka existuje, dokud nějaký objekt má její předponu, nebo jako prázdný objekt, jehož
+klíč končí znakem <code>/</code> (vytvořený příkazem <em>Vytvořit adresář</em>).</li>
+<li>Velké výpisy se ze serveru čtou po stránkách, takže se velmi velká složka může zobrazit se zpožděním.</li>
+<li>Položka <strong>..</strong> vede o úroveň výš; na úrovni bucketu vede zpět na seznam bucketů.</li>
+</ul>
+
+<h2>Kopírování souborů</h2>
+<ul>
+<li><strong>Stažení</strong> (<strong>F5</strong> z panelu S3 do diskového panelu): složky se kopírují
+rekurzivně. Pokud místní soubor už existuje, zobrazí se standardní dialog pro přepsání. Data se zapisují do dočasného souboru,
+který po dokončení přenosu nahradí cílový soubor.</li>
+<li><strong>Nahrání</strong> (<strong>F5</strong> z diskového panelu do panelu S3): soubory i složky se nahrávají
+rekurzivně. Jeden soubor smí mít nejvýše <strong>5 GiB</strong>; větší soubory se odmítnou, protože vícedílné nahrávání
+(multipart upload) není implementováno.</li>
+<li>Přesun (<strong>F6</strong>) mezi panelem S3 a diskem se nenabízí; kopírujte a potom smažte.</li>
+<li>Přerušený přenos nelze obnovit; spusťte ho znovu.</li>
+<li>Kopírování přímo z jednoho umístění S3 do jiného se nenabízí; kopírujte přes diskový panel.</li>
+<li>Tlačítko <strong>Storno</strong> v okně průběhu přenos zastaví po potvrzení.</li>
+</ul>
+
+<h2>Prohlížení souborů</h2>
+<p><strong>F3</strong> stáhne objekt do dočasné mezipaměti Salamanderu a otevře ho v prohlížeči. Úprava vzdálených souborů
+přímo na místě se nepodporuje; zkopírujte soubor na disk, upravte ho a nahrajte znovu.</p>
+
+<h2>Vytváření bucketů a složek</h2>
+<p><strong>F7</strong> (Vytvořit adresář) v kořeni vytvoří <strong>bucket</strong> v regionu aktuálního
+připojení; uvnitř bucketu vytvoří <strong>složku</strong> (prázdný objekt s klíčem končícím znakem <code>/</code>).
+Jména bucketů musí splňovat pravidla S3 a v Amazon S3 musí být celosvětově jedinečná.</p>
+
+<h2>Přejmenování</h2>
+<p>Přejmenování souboru nebo složky (<strong>Shift+F6</strong>). S3 přejmenování nezná, proto plugin objekt (nebo každý objekt pod složkou)
+zkopíruje pod nový klíč, kopii ověří a teprve potom smaže originál. Příkaz skončí beze změn, pokud nové jméno už existuje
+nebo ho nelze ověřit. Přejmenování <strong>bucketu</strong> se nepodporuje.</p>
+
+<h2>Mazání</h2>
+<p><strong>F8</strong> smaže vybrané objekty. Smazání složky smaže všechny objekty pod ní. Koš neexistuje;
+smazaná data plugin obnovit neumí (bucket s povoleným verzováním uchovává starší verze na serveru).
+Pokud se položku nepodaří smazat, plugin se zeptá, zda má pokračovat s ostatními.</p>
+
+<h2>Nabídka pluginu</h2>
+<p>Plugin přidává do nabídky <strong>Pluginy</strong> tyto příkazy (první dva fungují, když je aktivní panel S3):</p>
+<ul>
+<li><strong>Spočítat velikost složky</strong> &ndash; spočítá objekty a bajty pod vybranými složkami (nebo složkou pod kurzorem)
+jejich výpisem na serveru. Při zrušení se zobrazí dílčí výsledek.</li>
+<li><strong>Odpojit S3</strong> &ndash; zavře připojení.</li>
+<li><strong>Nápověda (S3)</strong> &ndash; otevře tuto nápovědu.</li>
+</ul>
+<p>Změna atributů a oprávnění se na S3 nepodporuje.</p>
+</div>
+<div class="footer">&#169; 2026 Open Salamander Authors &amp; fila-73</div>
+</div>
+</body>
+</html>

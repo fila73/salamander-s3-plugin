@@ -75,6 +75,7 @@ BEGIN
 
     /* Bottom dialog buttons */
     DEFPUSHBUTTON   "&Připojit",IDOK,185,223,52,14,WS_GROUP
+    PUSHBUTTON      "&Nápověda",IDHELP,126,223,52,14
     PUSHBUTTON      "&Uložit...",IDC_SESS_SAVE,242,223,50,14
     PUSHBUTTON      "&Zavřít",IDCANCEL,297,223,52,14
 END

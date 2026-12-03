@@ -1,0 +1,42 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<!-- Sitemap 1.0 -->
+</HEAD>
+<BODY>
+<OBJECT type="text/site properties">
+	<param name="Window Styles" value="0x800027">
+</OBJECT>
+<UL>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Úvod">
+		<param name="Local" value="hh\pages\introduction.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Pøipojení">
+		<param name="Local" value="hh\pages\connecting.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Získání pøístupových údajù AWS">
+		<param name="Local" value="hh\pages\aws_credentials.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Služby kompatibilní s S3">
+		<param name="Local" value="hh\pages\s3_compatible.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Procházení a práce se soubory">
+		<param name="Local" value="hh\pages\browsing.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Nastavení a uložené relace">
+		<param name="Local" value="hh\pages\configuration.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Øešení potíží">
+		<param name="Local" value="hh\pages\troubleshooting.htm">
+	</OBJECT>
+</UL>
+</BODY>
+</HTML>

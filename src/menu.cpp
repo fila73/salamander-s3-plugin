@@ -37,6 +37,11 @@ BOOL WINAPI CPluginInterfaceForMenuExt::ExecuteMenuItem(CSalamanderForOperations
         SalamanderGeneral->DisconnectFSFromPanel(parent, PANEL_RIGHT);
         return TRUE;
     }
+    case MENUCMD_HELP:
+    {
+        SalamanderGeneral->OpenHtmlHelp(parent, HHCDisplayContext, IDD_CONNECT, FALSE);
+        return FALSE;
+    }
     case MENUCMD_CALCSIZE:
     {
         CPluginFSInterfaceAbstract* fs = SalamanderGeneral->GetPanelPluginFS(PANEL_SOURCE);
@@ -52,7 +57,9 @@ BOOL WINAPI CPluginInterfaceForMenuExt::ExecuteMenuItem(CSalamanderForOperations
 
 BOOL WINAPI CPluginInterfaceForMenuExt::HelpForMenuItem(HWND parent, int id)
 {
-    return FALSE;
+    // F1 on a plugin menu item: all items are described in the user guide
+    SalamanderGeneral->OpenHtmlHelp(parent, HHCDisplayContext, IDD_CONNECT, FALSE);
+    return TRUE;
 }
 
 void WINAPI CPluginInterfaceForMenuExt::BuildMenu(HWND parent, CSalamanderBuildMenuAbstract* salamander)

@@ -1,0 +1,51 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>Configuration and saved sessions</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="../salamander_help.css" />
+<link rel="stylesheet" type="text/css" href="../salamander_help_shared.css" />
+<link rel="stylesheet" type="text/css" href="../s3_help.css" />
+</head>
+
+<body>
+<div id="help_page">
+<div class="header">Open Salamander: Plugins: Amazon S3: Configuration and saved sessions</div>
+<div class="page">
+<h1>Configuration and saved sessions</h1>
+<p>The plugin has no separate configuration dialog; everything is set in the
+<a href="connecting.htm">Connect dialog</a>. The <strong>Configuration</strong> command of the Plugins Manager only shows the About box.</p>
+
+<h2>Saved sessions</h2>
+<ol>
+<li>Fill in the Connection page and click <strong>Save...</strong> (or <strong>Save Current</strong> on the
+<strong>Saved Sessions</strong> page).</li>
+<li>The session is stored under the name of the initial bucket, or <code>S3-&lt;region&gt;</code> if no bucket
+is set. Saving again under the same name overwrites the previous entry. At most 100 sessions
+are stored.</li>
+<li>To use a session, open the <strong>Saved Sessions</strong> page in the tree on the left, double-click the session (it is loaded into the
+Connection page) and click <strong>Connect</strong>.</li>
+</ol>
+<p>A saved session contains the access key, the <strong>secret access key (stored in plain text)</strong>, region, endpoint, initial
+bucket, and the HTTPS and path-style options. The data is kept in the plugin's configuration in the Windows registry
+(the <code>Software\OpenSalamander\S3\Profiles</code> branch). Anyone who can read your registry can read the secret.
+If that is not acceptable, use a restricted IAM user, or do not save sessions and use an AWS CLI profile instead.</p>
+
+<h2>AWS CLI profiles</h2>
+<p>Profiles are read from <code>%USERPROFILE%\.aws\credentials</code> and <code>%USERPROFILE%\.aws\config</code> every time
+the Connect dialog opens, or when you click <strong>Reload</strong>. The environment variables
+<code>AWS_SHARED_CREDENTIALS_FILE</code> and <code>AWS_CONFIG_FILE</code> override the file locations.</p>
+<pre>[default]
+aws_access_key_id = AKIA...
+aws_secret_access_key = ...
+region = eu-central-1</pre>
+
+<h2>Help and language</h2>
+<p>The plugin help <code>s3.chm</code> is installed in the <code>help\english</code> or <code>help\czech</code>
+folder of Open Salamander, according to the language of Salamander itself. The language of the plugin's own dialogs
+is taken from the <code>lang</code> folder of the plugin (<code>english.slg</code>, <code>czech.slg</code>).</p>
+</div>
+<div class="footer">&#169; 2026 Open Salamander Authors &amp; fila-73</div>
+</div>
+</body>
+</html>

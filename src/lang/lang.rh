@@ -60,4 +60,5 @@
 #define IDS_TITLE_CONN_ERR              1022
 #define IDS_TITLE_PROPERTIES            1023
 #define IDS_REQUIRE_SAL500              1024
+#define IDS_MENU_HELP                   1025
 

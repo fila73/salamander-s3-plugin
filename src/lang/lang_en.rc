@@ -75,6 +75,7 @@ BEGIN
 
     /* Bottom dialog buttons */
     DEFPUSHBUTTON   "&Connect",IDOK,185,223,52,14,WS_GROUP
+    PUSHBUTTON      "&Help",IDHELP,126,223,52,14
     PUSHBUTTON      "&Save...",IDC_SESS_SAVE,242,223,50,14
     PUSHBUTTON      "&Close",IDCANCEL,297,223,52,14
 END

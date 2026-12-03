@@ -12,6 +12,7 @@ STRINGTABLE
  IDS_PLUGIN_DESCRIPTION,     "Klientský souborový systém pro cloudové úložiště Amazon S3 a kompatibilní služby."
  IDS_MENU_DISCONNECT,        "&Odpojit S3"
  IDS_MENU_EDITFILE,          "&Upravit soubor (S3)"
+ IDS_MENU_HELP,              "&Nápověda (S3)"
  IDS_MENU_CALCSIZE,          "Spočítat &velikost složky"
  IDS_VIEWER_OPENWNDS,        "Některá okna prohlížeče jsou otevřená. Chcete je zavřít?"
  IDS_TREE_CONNECTION,        "Připojení"

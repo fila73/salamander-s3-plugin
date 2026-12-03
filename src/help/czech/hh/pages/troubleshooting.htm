@@ -1,0 +1,48 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="cs" lang="cs">
+<head>
+<title>Řešení potíží</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="../salamander_help.css" />
+<link rel="stylesheet" type="text/css" href="../salamander_help_shared.css" />
+<link rel="stylesheet" type="text/css" href="../s3_help.css" />
+</head>
+
+<body>
+<div id="help_page">
+<div class="header">Open Salamander: Pluginy: Amazon S3: Řešení potíží</div>
+<div class="page">
+<h1>Řešení potíží</h1>
+<p>Plugin zobrazuje text chyby vrácený serverem. Nejužitečnější jeho částí je kód chyby S3.</p>
+
+<table border="1" cellpadding="4" cellspacing="0">
+<tr><th>Příznak nebo chyba</th><th>Příčina a náprava</th></tr>
+<tr><td><code>InvalidAccessKeyId</code></td><td>ID přístupového klíče u tohoto poskytovatele neexistuje. Zkontrolujte překlepy a přebytečné mezery a že
+používáte klíč ke stejné službě a endpointu. Tuto chybu hlásí i smazaný klíč IAM.</td></tr>
+<tr><td><code>SignatureDoesNotMatch</code></td><td>Tajný klíč je chybný (překlep, chybějící znaky), nebo nesouhlasí region či endpoint.
+Zadejte tajný klíč znovu (tlačítko s okem vedle něj zobrazí text). Zkontrolujte také, že máte správně nastavené hodiny počítače.</td></tr>
+<tr><td><code>RequestTimeTooSkewed</code></td><td>Hodiny počítače se liší od skutečného času o více než přibližně 15 minut. Synchronizujte čas ve Windows.</td></tr>
+<tr><td><code>AccessDenied</code> / HTTP 403</td><td>Uživatel je ověřen, ale politika operaci nepovoluje. Porovnejte svou politiku s
+<a href="aws_credentials.htm">Získání přístupových údajů AWS</a>. Výpis všech bucketů vyžaduje <code>s3:ListAllMyBuckets</code>; pokud ho nemáte, vyplňte
+<strong>Výchozí bucket</strong>.</td></tr>
+<tr><td><code>NoSuchBucket</code> / HTTP 404</td><td>Jméno bucketu je chybné, nebo je bucket v jiném účtu, regionu či endpointu.</td></tr>
+<tr><td><code>PermanentRedirect</code>, <code>AuthorizationHeaderMalformed</code> nebo jiná chyba týkající se regionu</td><td>Pole
+<strong>Region</strong> se liší od regionu bucketu. Vyberte správný region (viz sloupec <strong>AWS Region</strong> v konzoli S3).</td></tr>
+<tr><td>Nelze se připojit, vypršel čas, nebo číslo chyby WinHTTP</td><td>Zkontrolujte endpoint, port, firewall a systémové proxy. Význam čísla chyby WinHTTP
+najdete v dokumentaci Windows (například 12007 = jméno nelze přeložit, 12029 = nelze se připojit, 12175 = chyba zabezpečeného kanálu).</td></tr>
+<tr><td>Chyba certifikátu u vlastního serveru</td><td>Windows musí certifikátu serveru důvěřovat. Nainstalujte certifikační autoritu
+do úložiště certifikátů Windows, nebo použijte důvěryhodný certifikát. U testovacího serveru v důvěryhodné síti lze použít <code>http://</code>.</td></tr>
+<tr><td>&bdquo;Přístupový klíč ID a tajný klíč nesmí být prázdné&ldquo;</td><td>Vyplňte obě pole, nebo vyberte profil AWS.</td></tr>
+<tr><td>Připojení funguje, ale panel je prázdný</td><td>Účet nemá žádné buckety, nebo vaše politika nepovoluje výpis. Zkuste zadat jméno bucketu do pole <strong>Výchozí bucket</strong>.</td></tr>
+<tr><td>Nahrání odmítnuto: &bdquo;File is larger than 5 GiB&ldquo;</td><td>Vícedílné nahrávání není implementováno. Soubor rozdělte nebo použijte jiný nástroj.</td></tr>
+<tr><td>Dočasné přihlašovací údaje (token relace)</td><td>Dialog Připojení nemá pole pro token relace, takže údaje, které token relace vyžadují
+(například z AWS SSO nebo <code>assume-role</code>), mohou být odmítnuty, typicky chybou <code>InvalidToken</code> nebo <code>InvalidAccessKeyId</code>. Použijte dlouhodobý
+přístupový klíč uživatele IAM.</td></tr>
+<tr><td>F1 neotevře nápovědu</td><td>Zkontrolujte, že soubor <code>s3.chm</code> je ve složce <code>help\english</code> (nebo <code>help\czech</code>)
+Open Salamanderu. Pokud Windows stažený soubor zablokovaly, klepněte na něj pravým tlačítkem, zvolte <strong>Vlastnosti</strong> a <strong>Odblokovat</strong>.</td></tr>
+</table>
+</div>
+<div class="footer">&#169; 2026 Open Salamander Authors &amp; fila-73</div>
+</div>
+</body>
+</html>

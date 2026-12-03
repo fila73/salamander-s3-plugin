@@ -1,0 +1,48 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>Introduction</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="../salamander_help.css" />
+<link rel="stylesheet" type="text/css" href="../salamander_help_shared.css" />
+<link rel="stylesheet" type="text/css" href="../s3_help.css" />
+</head>
+
+<body>
+<div id="help_page">
+<div class="header">Open Salamander: Plugins: Amazon S3: Introduction</div>
+<div class="page">
+<h1>Amazon S3 plugin</h1>
+<p>The <strong>Amazon S3</strong> plugin adds a file system to Open Salamander that lets you browse
+buckets and objects in <strong>Amazon S3</strong> and in S3-compatible storage (MinIO, Cloudflare R2,
+Wasabi, Backblaze B2, Ceph, DigitalOcean Spaces, Linode Object Storage, LocalStack and others) the same way you
+browse a disk. Buckets appear as top-level folders, key prefixes as folders and objects as files.
+You can copy files between a disk and a bucket, delete and rename objects, create
+folders and buckets, and calculate the size of a folder.</p>
+
+<p>Requests are signed with AWS Signature Version 4 and sent over HTTPS (or plain HTTP if you
+choose so) using the Windows networking stack, so the system proxy settings are honored.</p>
+
+<h2>What you need</h2>
+<ul>
+<li>An <strong>Access Key ID</strong> and a <strong>Secret Access Key</strong> that are allowed to work with
+the bucket. See <a href="aws_credentials.htm">Obtaining AWS credentials</a> for Amazon S3 or
+<a href="s3_compatible.htm">S3-compatible services</a> for other providers.</li>
+<li>The <strong>region</strong> of your bucket (for Amazon S3) or the <strong>endpoint</strong> address of your
+provider.</li>
+</ul>
+
+<h2>Where to go next</h2>
+<ul>
+<li><a href="connecting.htm">Connecting</a> &ndash; your first connection and the Connect dialog.</li>
+<li><a href="aws_credentials.htm">Obtaining AWS credentials</a> &ndash; step-by-step guide to an IAM user, an access key and a minimal policy.</li>
+<li><a href="s3_compatible.htm">S3-compatible services</a> &ndash; endpoint, region and addressing style for MinIO, Backblaze B2, Wasabi and others.</li>
+<li><a href="browsing.htm">Browsing and file operations</a></li>
+<li><a href="configuration.htm">Configuration and saved sessions</a></li>
+<li><a href="troubleshooting.htm">Troubleshooting</a></li>
+</ul>
+</div>
+<div class="footer">&#169; 2026 Open Salamander Authors &amp; fila-73</div>
+</div>
+</body>
+</html>

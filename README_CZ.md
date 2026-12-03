@@ -5,6 +5,8 @@ Samostatný souborový plugin (FS) pro [Open Salamander 5.0](https://github.com/
 > Copyright © 2026 fila-73  
 > Vychází ze šablony SDK Open Salamander.
 
+**Aktuální verze: 0.2.0** (verze souboru `s3.spl` / `.slg` se zobrazuje jako `0.2 (x64)`; koncová `.0` se podle makra verze v SDK vynechává).
+
 ---
 
 ## Klíčové vlastnosti
@@ -68,6 +70,20 @@ MSBuild src\vcxproj\s3.vcxproj /p:Configuration=Release /p:Platform=x64
 ```
 
 Výstup je v `build\Release_x64\`: `s3.spl`, `lang\english.slg` a `lang\czech.slg`.
+
+Verze se nastavuje v `srcersinfo.rh2` (`VERSINFO_MAJOR`, `VERSINFO_MINORA`, `VERSINFO_MINORB`) a musí odpovídat tagu vydání (tag `v0.2.0` = `0 / 2 / 0`), protože updater porovnává verzi souboru `s3.spl` se svým katalogem.
+
+### Nápověda
+
+Plugin má vlastní nápovědu HTML Help (CHM) v angličtině a češtině: uživatelskou příručku, podrobný postup získání přístupových údajů AWS (uživatel IAM, přístupový klíč, minimální politika S3), poznámky ke službám kompatibilním s S3 (MinIO, Backblaze B2, Wasabi, ...) a řešení potíží. Otevře se tlačítkem **Nápověda** / klávesou **F1** v dialogu Připojení a položkou **Nápověda (S3)** v nabídce pluginu.
+
+**Sestavení nápovědy.** Vyžaduje HTML Help Workshop (`hhc.exe`; hledá se v `%LOCALAPPDATA%\Programs\HTML Help Workshop` nebo `Program Files (x86)`, případně nastavte proměnnou prostředí `HHC`). Zdroje jsou v `src\help\english` a `src\help\czech` (stránky v UTF-8; české `.hhp/.hhc/.hhk` jsou záměrně ve Windows-1250, jak vyžaduje kompilátor). Spusťte:
+
+```powershell
+src\help\compile.bat
+```
+
+Výstup: `build\Release_x64\help\english\s3.chm` a `build\Release_x64\help\czech\s3.chm`. Soubory `.chm` se do repozitáře neukládají. Open Salamander hledá nápovědu pluginu (`SetHelpFileName("s3.chm")`) ve své složce `help\<jazyk>\`, proto je při vydání zkopírujte do `help\english\s3.chm` a `help\czech\s3.chm` vedle složky `help` Salamanderu (rozložení vydání: `s3\s3.spl`, `s3\lang\*.slg`, `help\english\s3.chm`, `help\czech\s3.chm`).
 
 ---
 
