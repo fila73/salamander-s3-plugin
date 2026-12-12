@@ -1,0 +1,66 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>Configuration and saved sessions</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="../salamander_help.css" />
+<link rel="stylesheet" type="text/css" href="../salamander_help_shared.css" />
+<link rel="stylesheet" type="text/css" href="../s3_help.css" />
+</head>
+
+<body>
+<div id="help_page">
+<div class="header">Open Salamander: Plugins: Amazon S3: Configuration and saved sessions</div>
+<div class="page">
+<h1>Configuration and saved sessions</h1>
+<p>The plugin has no separate configuration dialog; everything is set in the
+<a href="connecting.htm">Connect dialog</a>. The <strong>Configuration</strong> command of the Plugins Manager only shows the About box.</p>
+
+<h2>Saved sessions</h2>
+<ol>
+<li>Fill in the Connection page and click <strong>Save...</strong> (or <strong>Save Current</strong> on the
+<strong>Saved Sessions</strong> page).</li>
+<li>Enter a name for the session. The proposed name is the name of the session loaded into the Connection page, otherwise
+the initial bucket, or <code>S3-&lt;region&gt;</code> if no bucket is set. If a session with that name already exists, the
+plugin asks whether to overwrite it. At most 100 sessions are stored.</li>
+<li>To use a session, open the <strong>Saved Sessions</strong> page in the tree on the left, double-click the session or select it
+and click <strong>Edit</strong> (it is loaded into the Connection page), and click <strong>Connect</strong>.</li>
+</ol>
+<p>Other buttons on the <strong>Saved Sessions</strong> page: <strong>New</strong> clears the Connection page,
+<strong>Rename</strong> gives the selected session another name, and <strong>Delete</strong> removes the selected session
+(after confirmation) including its encrypted secrets.</p>
+<p>A saved session contains the access key, the secret access key, the session token (if entered), region, endpoint, initial
+bucket, initial path, and the HTTPS and path-style options. Sessions are stored in Open Salamander's configuration (the
+plugin's configuration, <code>Software\OpenSalamander\S3\Profiles</code> branch). If Open Salamander keeps its configuration in the
+Windows registry, the change is written there right away; if it keeps its configuration in a file, the file is written when
+Open Salamander saves its configuration (for example when it exits).</p>
+<p>The secret access key and the session token are encrypted with Windows DPAPI for the current Windows user on this computer;
+other values are stored as plain text. Encrypted secrets can be read only by the same Windows user on the same computer: if the
+configuration is moved to another user or computer, the plugin warns you when you load such a session, and you have to enter the
+secret again. The stored value is kept until you save a new one. Sessions saved by older versions (secret in plain text) are
+encrypted the next time the configuration is saved.</p>
+
+<h2>AWS CLI profiles</h2>
+<p>Profiles are read from <code>%USERPROFILE%\.aws\credentials</code> and <code>%USERPROFILE%\.aws\config</code> every time
+the Connect dialog opens, or when you click <strong>Reload</strong>. The environment variables
+<code>AWS_SHARED_CREDENTIALS_FILE</code> and <code>AWS_CONFIG_FILE</code> override the file locations.</p>
+<pre>[default]
+aws_access_key_id = AKIA...
+aws_secret_access_key = ...
+region = eu-central-1</pre>
+
+<h2>Help and language</h2>
+<p>The language of the plugin's dialogs is taken from the <code>lang</code> folder of the plugin (<code>english.slg</code>,
+<code>czech.slg</code>), and the help follows that language: Czech dialogs open the Czech help, any other language opens the English help.
+The plugin looks for <code>s3.chm</code> in this order and opens the first file found:</p>
+<ol>
+<li><code>&lt;plugin folder&gt;\help\&lt;language&gt;\s3.chm</code> (for example <code>plugins\s3\help\czech\s3.chm</code>),</li>
+<li><code>&lt;plugin folder&gt;\help\english\s3.chm</code>,</li>
+<li><code>&lt;Salamander folder&gt;\help\&lt;language&gt;\s3.chm</code>, then <code>&lt;Salamander folder&gt;\help\english\s3.chm</code>.</li>
+</ol>
+<p>If no file is found, a message shows the folder where the help is expected.</p>
+</div>
+<div class="footer">&#169; 2026 Open Salamander Authors &amp; fila-73</div>
+</div>
+</body>
+</html>

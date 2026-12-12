@@ -1,0 +1,85 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="cs" lang="cs">
+<head>
+<title>Připojení</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="../salamander_help.css" />
+<link rel="stylesheet" type="text/css" href="../salamander_help_shared.css" />
+<link rel="stylesheet" type="text/css" href="../s3_help.css" />
+</head>
+
+<body>
+<div id="help_page">
+<div class="header">Open Salamander: Pluginy: Amazon S3: Připojení</div>
+<div class="page">
+<h1>Připojení</h1>
+<p>Tato stránka popisuje dialog <strong>Připojení na Amazon S3 server</strong>. Otevřete ho klávesou
+<strong>F1</strong> nebo tlačítkem <strong>Nápověda</strong> v dialogu.</p>
+
+<h2>První připojení</h2>
+<ol>
+<li>Otevřete nabídku disků v panelu (<strong>Alt+F1</strong> / <strong>Alt+F2</strong>) a vyberte
+<strong>Amazon S3</strong>. Otevře se dialog Připojení.</li>
+<li>Pokud máte profil AWS CLI v souboru <code>%USERPROFILE%\.aws\credentials</code>, nabídne se v seznamu
+<strong>AWS profil</strong> a pole níže se podle něj vyplní. Jinak zadejte
+<strong>ID přístupového klíče</strong> a <strong>Tajný přístupový klíč</strong> ručně. Pokud je ještě nemáte,
+viz <a href="aws_credentials.htm">Získání přístupových údajů AWS</a>.</li>
+<li>Vyberte <strong>Region</strong> svého bucketu (například <code>eu-central-1</code>).
+Pro jiného poskytovatele než Amazon vyplňte navíc <strong>Vlastní koncový bod</strong>; viz
+<a href="s3_compatible.htm">Služby kompatibilní s S3</a>.</li>
+<li>Volitelně vyplňte <strong>Výchozí bucket</strong> a <strong>Výchozí cestu</strong>. Výchozí bucket je nutný,
+pokud vaše klíče nemají právo vypsat všechny buckety.</li>
+<li>Klepněte na <strong>Připojit</strong>. Plugin se spojí se serverem; po úspěšném připojení panel zobrazí
+buckety (nebo obsah výchozího bucketu).</li>
+</ol>
+<p>Pokud se připojení nepodaří, zobrazí se chybová zpráva vrácená serverem; viz
+<a href="troubleshooting.htm">Řešení potíží</a>.</p>
+
+<h2>Stránka Připojení &ndash; pole</h2>
+<table border="1" cellpadding="4" cellspacing="0">
+<tr><th>Pole</th><th>Význam</th></tr>
+<tr><td>AWS profil</td><td>Profily načtené ze sdíleného souboru přihlašovacích údajů AWS (a z konfiguračního souboru AWS). Volba
+profilu zkopíruje jeho přístupový klíč, tajný klíč, token relace, region a (pokud existuje) adresu endpointu do polí.
+<strong>&lt;Vlastní / Ruční&gt;</strong> ponechá pole pro ruční zadání. Tlačítko <strong>Načíst</strong>
+soubory načte znovu.</td></tr>
+<tr><td>ID přístupového klíče</td><td>Veřejná část páru klíčů, například <code>AKIA...</code>.</td></tr>
+<tr><td>Tajný přístupový klíč</td><td>Tajná část páru klíčů. Je skrytý; tlačítko vpravo ho zobrazí nebo skryje (spolu s tokenem relace).</td></tr>
+<tr><td>Token relace</td><td>Jen pro dočasné přihlašovací údaje (AWS STS, SSO, <code>assume-role</code>); posílá se jako <code>x-amz-security-token</code>.
+U dlouhodobého přístupového klíče uživatele IAM ho nechte prázdný.</td></tr>
+<tr><td>Region</td><td>Region použitý při podepisování požadavků, například <code>us-east-1</code> nebo
+<code>eu-central-1</code>. Můžete zadat i hodnotu, která v seznamu není. Pokud je prázdný, použije se <code>us-east-1</code>.
+U Amazon S3 (prázdný endpoint) region určuje i jméno serveru (<code>s3.&lt;region&gt;.amazonaws.com</code>).</td></tr>
+<tr><td>Výchozí bucket</td><td>Je-li prázdný, plugin při připojení vypíše všechny buckety účtu. Zadáte-li jméno
+bucketu, plugin místo toho ověří připojení výpisem tohoto bucketu, takže funguje i s klíči, které nemají
+právo vypsat všechny buckety.</td></tr>
+<tr><td>Výchozí cesta</td><td>Složka uvnitř výchozího bucketu, například <code>/fotky/2026</code>.</td></tr>
+<tr><td>Vlastní koncový bod</td><td>Pro Amazon S3 ponechte prázdné. Pro ostatní služby zadejte adresu serveru, například
+<code>https://minio.example.com:9000</code> nebo <code>s3.us-west-004.backblazeb2.com</code>. Viz
+<a href="s3_compatible.htm">Služby kompatibilní s S3</a>.</td></tr>
+<tr><td>Adresování ve stylu cesty</td><td>Je-li zaškrtnuto, jméno bucketu je v cestě URL
+(<code>https://host/bucket/klic</code>) místo ve jméně serveru (<code>https://bucket.host/klic</code>).
+U Amazon S3 je to potřeba jen tehdy, když to chcete vynutit, například u jména bucketu s tečkami; každý endpoint
+jiný než <code>amazonaws.com</code> vždy používá styl cesty.</td></tr>
+<tr><td>Použít HTTPS / SSL</td><td>Použít HTTPS. Platí, pokud endpoint nemá předponu
+<code>http://</code> ani <code>https://</code>; předpona v endpointu má přednost.</td></tr>
+</table>
+
+<h2>Tlačítka</h2>
+<ul>
+<li><strong>Připojit</strong> &ndash; připojí se s aktuálním nastavením.</li>
+<li><strong>Uložit...</strong> &ndash; uloží aktuální nastavení jako uloženou relaci; viz
+<a href="configuration.htm">Nastavení a uložené relace</a>.</li>
+<li><strong>Nápověda</strong> &ndash; otevře tuto nápovědu.</li>
+<li><strong>Zavřít</strong> &ndash; zavře dialog bez připojení.</li>
+</ul>
+<p>Strom vlevo přepíná mezi stránkou <strong>Připojení</strong> a stránkou <strong>Uložené relace</strong>.</p>
+
+<h2>Token relace</h2>
+<p>Dočasné přihlašovací údaje (STS) se skládají z přístupového klíče, tajného klíče a tokenu relace. Zadejte všechny tři, nebo vyberte
+profil AWS, který obsahuje <code>aws_session_token</code>. Dočasné údaje mají omezenou platnost (obvykle 1 až 12 hodin); potom získejte nové.
+Token relace uložený v relaci se šifruje stejně jako tajný klíč (viz <a href="configuration.htm">Nastavení a uložené relace</a>).</p>
+</div>
+<div class="footer">&#169; 2026 Open Salamander Authors &amp; fila-73</div>
+</div>
+</body>
+</html>

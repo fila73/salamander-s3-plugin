@@ -1,0 +1,87 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="cs" lang="cs">
+<head>
+<title>Služby kompatibilní s S3</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="../salamander_help.css" />
+<link rel="stylesheet" type="text/css" href="../salamander_help_shared.css" />
+<link rel="stylesheet" type="text/css" href="../s3_help.css" />
+</head>
+
+<body>
+<div id="help_page">
+<div class="header">Open Salamander: Pluginy: Amazon S3: Služby kompatibilní s S3</div>
+<div class="page">
+<h1>Služby kompatibilní s S3</h1>
+<p>Plugin používá standardní S3 REST API, takže funguje i s jinými poskytovateli. Oproti Amazon S3 musíte
+vyplnit <strong>Vlastní koncový bod</strong> a obvykle i <strong>Region</strong>, který poskytovatel udává.</p>
+
+<h2>Důležitá pole</h2>
+<ul>
+<li><strong>Vlastní koncový bod</strong> &ndash; adresa poskytovatele. Může to být jméno serveru (<code>s3.example.com</code>),
+jméno serveru s portem (<code>minio.local:9000</code>) nebo úplná adresa (<code>https://s3.example.com</code>,
+<code>http://192.168.1.10:9000</code>). Předpona <code>http://</code> nebo <code>https://</code> určuje protokol; bez
+předpony rozhoduje zaškrtávací pole <strong>Použít HTTPS / SSL</strong>. Výchozí porty jsou 443 (HTTPS) a 80 (HTTP). Cesta za
+jménem serveru se použije jako základní cesta.</li>
+<li><strong>Region</strong> &ndash; používá se v podpisu požadavku. Zadejte hodnotu z dokumentace poskytovatele. Pokud
+poskytovateli na regionu nezáleží, zadejte <code>us-east-1</code>.</li>
+<li><strong>Adresování ve stylu cesty</strong> &ndash; pro každý endpoint jiný než <code>amazonaws.com</code> plugin vždy
+umisťuje bucket do cesty (<code>https://host/bucket/klic</code>), takže zaškrtnutí nemá vliv.</li>
+<li><strong>ID přístupového klíče / Tajný přístupový klíč</strong> &ndash; vytvoříte je v konzoli poskytovatele; viz níže.</li>
+<li><strong>Token relace</strong> &ndash; jen pro dočasné přihlašovací údaje (STS); u běžných přístupových klíčů ho nechte prázdný.</li>
+</ul>
+
+<h2>MinIO</h2>
+<ol>
+<li>Otevřete MinIO Console (obvykle <code>http://server:9001</code>) a přihlaste se.</li>
+<li>Zvolte <strong>Access Keys</strong> a klepněte na <strong>Create access key</strong>. V případě potřeby klíč omezte politikou.</li>
+<li>Zkopírujte <strong>Access Key</strong> a <strong>Secret Key</strong> dříve, než klepnete na <strong>Create</strong>; tajný klíč už později nelze zobrazit.</li>
+<li>V pluginu: <strong>Vlastní koncový bod</strong> = adresa S3 API (obvykle <code>http://server:9000</code>, ne port
+konzole), <strong>Region</strong> = <code>us-east-1</code> (nebo region nastavený v MinIO).
+Pokud MinIO používá certifikát podepsaný sám sebou, musí mu Windows důvěřovat, jinak se připojení nezdaří.</li>
+</ol>
+
+<h2>Backblaze B2</h2>
+<ol>
+<li>Přihlaste se do Backblaze a otevřete <strong>Application Keys</strong> (v části <strong>Account</strong> nebo <strong>App Keys</strong>).</li>
+<li>Klepněte na <strong>Add a New Application Key</strong>. Zadejte jméno, volitelně klíč omezte na jeden bucket, zvolte typ přístupu a klepněte na
+<strong>Create New Key</strong>.</li>
+<li>Zkopírujte <strong>keyID</strong> (to je ID přístupového klíče) a <strong>applicationKey</strong> (to je
+tajný přístupový klíč). Application key se zobrazí jen jednou. Nepoužívejte hlavní (master) application key.</li>
+<li>Otevřete <strong>Buckets</strong>, najděte svůj bucket a poznamenejte si jeho <strong>Endpoint</strong>, například
+<code>s3.us-west-004.backblazeb2.com</code>. Region je prostřední část, zde <code>us-west-004</code>.</li>
+<li>V pluginu: <strong>Vlastní koncový bod</strong> = endpoint, <strong>Region</strong> = region z něj a jméno bucketu zadejte
+do pole <strong>Výchozí bucket</strong> (klíč omezený na jeden bucket nemůže vypsat všechny buckety).</li>
+</ol>
+
+<h2>Wasabi</h2>
+<ol>
+<li>Přihlaste se do konzole Wasabi a otevřete <strong>Access Keys</strong>. Klíč vytvořte raději pro podřízeného uživatele s politikou omezenou na váš bucket.</li>
+<li>Klepněte na <strong>Create Access Key</strong> a uložte <strong>Access Key</strong> i <strong>Secret Key</strong> (lze je stáhnout jako soubor CSV); tajný klíč se
+zobrazí jen jednou.</li>
+<li>Endpoint závisí na regionu bucketu, například <code>s3.eu-central-1.wasabisys.com</code> nebo
+<code>s3.us-east-1.wasabisys.com</code>. Region je část za <code>s3.</code>.</li>
+<li>V pluginu: <strong>Vlastní koncový bod</strong> = <code>https://s3.eu-central-1.wasabisys.com</code>, <strong>Region</strong> =
+<code>eu-central-1</code>.</li>
+</ol>
+
+<h2>Další poskytovatelé</h2>
+<p>V dokumentaci nebo konzoli poskytovatele hledejte <strong>S3 endpoint</strong> (někdy označovaný jako service URL),
+<strong>region</strong> a způsob vytvoření <strong>páru přístupových klíčů</strong>. Typické příklady:</p>
+<ul>
+<li><strong>Cloudflare R2</strong> &ndash; pár přístupových klíčů vytvoříte jako R2 API token; endpoint je
+<code>https://&lt;id-uctu&gt;.r2.cloudflarestorage.com</code>, region <code>auto</code>.</li>
+<li><strong>DigitalOcean Spaces</strong> &ndash; <em>API</em>, <em>Spaces Keys</em>; endpoint <code>https://&lt;region&gt;.digitaloceanspaces.com</code>,
+například region <code>fra1</code>.</li>
+<li><strong>Linode / Akamai Object Storage</strong> &ndash; <em>Object Storage</em>, <em>Access Keys</em>; endpoint
+<code>https://&lt;region&gt;.linodeobjects.com</code>.</li>
+<li><strong>Ceph RGW, LocalStack</strong> &ndash; adresa vašeho serveru; klíče získáte pomocí <code>radosgw-admin</code>, u LocalStack jsou to libovolné
+hodnoty (například <code>test</code> a <code>test</code>) s endpointem <code>http://localhost:4566</code>.</li>
+</ul>
+<p>Přesné popisky v konzolích a endpointy těchto poskytovatelů se mění; řiďte se jejich aktuální dokumentací.
+Používají se jen obecné operace S3 popsané v <a href="browsing.htm">Procházení a práce se soubory</a>.</p>
+</div>
+<div class="footer">&#169; 2026 Open Salamander Authors &amp; fila-73</div>
+</div>
+</body>
+</html>

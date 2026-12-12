@@ -1,0 +1,86 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>Connecting</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="../salamander_help.css" />
+<link rel="stylesheet" type="text/css" href="../salamander_help_shared.css" />
+<link rel="stylesheet" type="text/css" href="../s3_help.css" />
+</head>
+
+<body>
+<div id="help_page">
+<div class="header">Open Salamander: Plugins: Amazon S3: Connecting</div>
+<div class="page">
+<h1>Connecting</h1>
+<p>This page describes the <strong>Amazon S3 - Connect</strong> dialog. Press <strong>F1</strong> or
+the <strong>Help</strong> button in the dialog to open it.</p>
+
+<h2>Your first connection</h2>
+<ol>
+<li>Open the drive menu of a panel (<strong>Alt+F1</strong> / <strong>Alt+F2</strong>) and choose
+<strong>Amazon S3</strong>. The Connect dialog opens.</li>
+<li>If you have an AWS CLI profile in <code>%USERPROFILE%\.aws\credentials</code>, it is offered in the
+<strong>AWS Profile</strong> list and the fields below are filled in from it. Otherwise enter the
+<strong>Access Key ID</strong> and the <strong>Secret Access Key</strong> manually. If you do not have
+them yet, see <a href="aws_credentials.htm">Obtaining AWS credentials</a>.</li>
+<li>Select the <strong>Region</strong> of your bucket (for example <code>eu-central-1</code>).
+For a provider other than Amazon, fill in <strong>Custom Endpoint</strong> as well; see
+<a href="s3_compatible.htm">S3-compatible services</a>.</li>
+<li>Optionally fill in <strong>Initial Bucket</strong> and <strong>Initial Path</strong>. The initial bucket is required
+if your keys are not allowed to list all buckets.</li>
+<li>Click <strong>Connect</strong>. The plugin contacts the server; when it succeeds the panel shows
+the buckets (or the content of the initial bucket).</li>
+</ol>
+<p>If the connection fails, the error message returned by the server is shown; see
+<a href="troubleshooting.htm">Troubleshooting</a>.</p>
+
+<h2>Connection page - fields</h2>
+<table border="1" cellpadding="4" cellspacing="0">
+<tr><th>Field</th><th>Meaning</th></tr>
+<tr><td>AWS Profile</td><td>Profiles read from the AWS shared credentials file (and the AWS config file). Choosing
+a profile copies its access key, secret key, session token, region and (if present) endpoint URL into the fields.
+<strong>&lt;Manual / Custom&gt;</strong> leaves the fields for manual entry. The <strong>Reload</strong> button
+re-reads the files.</td></tr>
+<tr><td>Access Key ID</td><td>The public part of the key pair, for example <code>AKIA...</code>.</td></tr>
+<tr><td>Secret Access Key</td><td>The secret part of the key pair. It is hidden; the button on the right shows or hides it (and the session token).</td></tr>
+<tr><td>Session Token</td><td>Only for temporary credentials (AWS STS, SSO, <code>assume-role</code>); sent as <code>x-amz-security-token</code>.
+Leave empty for the long-term access key of an IAM user.</td></tr>
+<tr><td>Region</td><td>The region used for signing requests, for example <code>us-east-1</code> or
+<code>eu-central-1</code>. You can type a value that is not in the list. If left empty, <code>us-east-1</code> is used.
+For Amazon S3 (empty endpoint) the region also determines the server name (<code>s3.&lt;region&gt;.amazonaws.com</code>).</td></tr>
+<tr><td>Initial Bucket</td><td>If empty, the plugin lists all buckets of the account on connect. If you enter a
+bucket name, the plugin tests the connection by listing that bucket instead, so it also
+works with keys that have no permission to list all buckets.</td></tr>
+<tr><td>Initial Path</td><td>Folder inside the initial bucket, for example <code>/photos/2026</code>.</td></tr>
+<tr><td>Custom Endpoint</td><td>Leave empty for Amazon S3. For other services enter the server address, for example
+<code>https://minio.example.com:9000</code> or <code>s3.us-west-004.backblazeb2.com</code>. See
+<a href="s3_compatible.htm">S3-compatible services</a>.</td></tr>
+<tr><td>Path-Style addressing</td><td>When checked, the bucket name is placed in the URL path
+(<code>https://host/bucket/key</code>) instead of in the host name (<code>https://bucket.host/key</code>).
+For Amazon S3 this is needed only if you want to force it, for example for a bucket name with dots; every endpoint
+other than <code>amazonaws.com</code> always uses path style.</td></tr>
+<tr><td>Use HTTPS / SSL</td><td>Use HTTPS. It applies when the endpoint has no
+<code>http://</code> or <code>https://</code> prefix; a prefix in the endpoint takes precedence.</td></tr>
+</table>
+
+<h2>Buttons</h2>
+<ul>
+<li><strong>Connect</strong> &ndash; connects with the current settings.</li>
+<li><strong>Save...</strong> &ndash; stores the current settings as a saved session; see
+<a href="configuration.htm">Configuration and saved sessions</a>.</li>
+<li><strong>Help</strong> &ndash; opens this help.</li>
+<li><strong>Close</strong> &ndash; closes the dialog without connecting.</li>
+</ul>
+<p>The tree on the left switches between the <strong>Connection</strong> page and the
+<strong>Saved Sessions</strong> page.</p>
+
+<h2>Session token</h2>
+<p>Temporary credentials (STS) consist of an access key, a secret key and a session token. Enter all three, or choose an AWS profile
+that contains <code>aws_session_token</code>. Temporary credentials expire (typically after 1 to 12 hours); then get new ones.
+A session token saved in a session is encrypted like the secret key (see <a href="configuration.htm">Configuration and saved sessions</a>).</p>
+</div>
+<div class="footer">&#169; 2026 Open Salamander Authors &amp; fila-73</div>
+</div>
+</body>
+</html>

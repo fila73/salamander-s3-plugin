@@ -1,0 +1,51 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>Troubleshooting</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="../salamander_help.css" />
+<link rel="stylesheet" type="text/css" href="../salamander_help_shared.css" />
+<link rel="stylesheet" type="text/css" href="../s3_help.css" />
+</head>
+
+<body>
+<div id="help_page">
+<div class="header">Open Salamander: Plugins: Amazon S3: Troubleshooting</div>
+<div class="page">
+<h1>Troubleshooting</h1>
+<p>The plugin shows the error text returned by the server. The S3 error code in it is the most useful part.</p>
+
+<table border="1" cellpadding="4" cellspacing="0">
+<tr><th>Symptom or error</th><th>Cause and remedy</th></tr>
+<tr><td><code>InvalidAccessKeyId</code></td><td>The Access Key ID does not exist at this provider. Check for typos and extra spaces, and that you
+use the key of the same service and endpoint. A deleted IAM key gives this error as well.</td></tr>
+<tr><td><code>SignatureDoesNotMatch</code></td><td>The secret key is wrong (typo, missing characters), or the region or endpoint does not match.
+Re-enter the secret (the eye button next to it shows the text). Also check that the clock of your computer is correct.</td></tr>
+<tr><td><code>RequestTimeTooSkewed</code></td><td>The clock of the computer differs from real time by more than about 15 minutes. Synchronize the Windows time.</td></tr>
+<tr><td><code>AccessDenied</code> / HTTP 403</td><td>The user is authenticated but the policy does not allow the operation. Compare your policy with
+<a href="aws_credentials.htm">Obtaining AWS credentials</a>. Listing all buckets needs <code>s3:ListAllMyBuckets</code>; if you do not have it, fill in
+<strong>Initial Bucket</strong>.</td></tr>
+<tr><td><code>NoSuchBucket</code> / HTTP 404</td><td>The bucket name is wrong, or the bucket is in a different account, region or endpoint.</td></tr>
+<tr><td><code>PermanentRedirect</code>, <code>AuthorizationHeaderMalformed</code> or another error about the region</td><td>The
+<strong>Region</strong> field differs from the region of the bucket. Select the correct region (see the <strong>AWS Region</strong> column in the S3 console).</td></tr>
+<tr><td>Cannot connect, timeout, or a WinHTTP error number</td><td>Check the endpoint, the port, your firewall and the system proxy. The meaning of a WinHTTP error
+number can be found in the Windows documentation (for example 12007 = name not resolved, 12029 = cannot connect, 12175 = secure channel error).</td></tr>
+<tr><td>Certificate error with your own server</td><td>Windows must trust the server certificate. Install the certificate authority
+into the Windows certificate store, or use a trusted certificate. For a test server on a trusted network you can use <code>http://</code>.</td></tr>
+<tr><td>&quot;Access Key ID and Secret Access Key cannot be empty&quot;</td><td>Fill in both fields, or choose an AWS profile.</td></tr>
+<tr><td>Connect works but the panel is empty</td><td>The account has no buckets, or your policy does not allow listing. Try entering the bucket name in <strong>Initial Bucket</strong>.</td></tr>
+<tr><td>Upload refused: &quot;larger than 5 GiB&quot;</td><td>Multipart upload is not implemented. Split the file or use another tool.</td></tr>
+<tr><td>Temporary credentials (session token)</td><td>Credentials from AWS SSO or <code>assume-role</code> need the session token: enter it in
+<strong>Session Token</strong> (or choose an AWS profile that contains <code>aws_session_token</code>). <code>InvalidToken</code> or
+<code>ExpiredToken</code> means the token is missing, does not belong to the access key, or has expired; get new temporary credentials.</td></tr>
+<tr><td>&quot;The saved secret of session ... cannot be decrypted&quot;</td><td>The session was saved by another Windows user or on another
+computer. Enter the secret access key (and the session token, if used) again and save the session.</td></tr>
+<tr><td>&quot;The help file s3.chm was not found&quot;</td><td>Copy <code>s3.chm</code> into the folder named in the message
+(<code>help\english</code> or <code>help\czech</code> in the plugin folder). If Windows blocked a downloaded file, right-click it,
+choose <strong>Properties</strong> and <strong>Unblock</strong>.</td></tr>
+</table>
+</div>
+<div class="footer">&#169; 2026 Open Salamander Authors &amp; fila-73</div>
+</div>
+</body>
+</html>

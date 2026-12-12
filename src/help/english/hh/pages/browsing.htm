@@ -1,0 +1,73 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>Browsing and file operations</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="../salamander_help.css" />
+<link rel="stylesheet" type="text/css" href="../salamander_help_shared.css" />
+<link rel="stylesheet" type="text/css" href="../s3_help.css" />
+</head>
+
+<body>
+<div id="help_page">
+<div class="header">Open Salamander: Plugins: Amazon S3: Browsing and file operations</div>
+<div class="page">
+<h1>Browsing and file operations</h1>
+
+<h2>How S3 maps to the panel</h2>
+<ul>
+<li>The root of the connection (<code>s3:/</code>) lists the <strong>buckets</strong> you have access to.</li>
+<li>Inside a bucket, key prefixes separated by <code>/</code> are shown as <strong>folders</strong> and objects as
+<strong>files</strong>. S3 has no real folders; a folder exists as long as some object has its prefix, or as an empty object whose
+key ends with <code>/</code> (created by <em>Create Directory</em>).</li>
+<li>Large listings are read from the server in pages, so a very large folder may take a while to appear.</li>
+<li>The <strong>..</strong> entry goes one level up; at the bucket level it goes back to the list of buckets.</li>
+</ul>
+
+<h2>Copying files</h2>
+<ul>
+<li><strong>Download</strong> (<strong>F5</strong> from the S3 panel to a disk panel): folders are copied
+recursively. When a local file already exists, the standard overwrite dialog appears. Data is written to a temporary file
+which replaces the target once the transfer is complete.</li>
+<li><strong>Upload</strong> (<strong>F5</strong> from a disk panel to the S3 panel): files and folders are
+uploaded recursively. A single file can be at most <strong>5 GiB</strong>; larger files are refused because multipart upload is
+not implemented.</li>
+<li>Move (<strong>F6</strong>) between the S3 panel and a disk is not offered; copy and then delete.</li>
+<li>A transfer cannot be resumed after it was interrupted; start it again.</li>
+<li>Copying directly from one S3 location to another is not offered; copy through a disk panel instead.</li>
+<li>The <strong>Cancel</strong> button in the progress window stops the transfer after you confirm.</li>
+</ul>
+
+<h2>Viewing files</h2>
+<p><strong>F3</strong> downloads the object into Salamander's temporary cache and opens it in the viewer. Editing remote files
+in place is not supported; copy the file to disk, edit it and upload it again.</p>
+
+<h2>Creating buckets and folders</h2>
+<p><strong>F7</strong> (Create Directory) at the root creates a <strong>bucket</strong> in the region of the current
+connection; inside a bucket it creates a <strong>folder</strong> (an empty object with a key ending in <code>/</code>).
+Bucket names must follow the S3 naming rules and be unique worldwide on Amazon S3.</p>
+
+<h2>Renaming</h2>
+<p>Rename (<strong>Shift+F6</strong>) a file or folder. S3 has no rename, so the plugin copies the object (or every object below the folder)
+to the new key, verifies the copy and then deletes the original. The command stops without changes if the new name already exists or
+cannot be verified. Renaming a <strong>bucket</strong> is not supported.</p>
+
+<h2>Deleting</h2>
+<p><strong>F8</strong> deletes the selected objects. Deleting a folder deletes all objects below it. There is no recycle bin;
+deleted data cannot be restored by the plugin (a bucket with versioning enabled keeps older versions on the server).
+If an item cannot be deleted, you are asked whether to continue with the others.</p>
+
+<h2>Plugin menu</h2>
+<p>The plugin adds these commands to the <strong>Plugins</strong> menu (the first two work while an S3 panel is active):</p>
+<ul>
+<li><strong>Calculate Folder Size</strong> &ndash; counts the objects and bytes below the selected folders (or the folder at the cursor)
+by listing them on the server. If you cancel, the partial result is shown.</li>
+<li><strong>Disconnect S3</strong> &ndash; closes the connection.</li>
+<li><strong>Help (S3)</strong> &ndash; opens this help.</li>
+</ul>
+<p>Changing attributes and permissions is not supported on S3.</p>
+</div>
+<div class="footer">&#169; 2026 Open Salamander Authors &amp; fila-73</div>
+</div>
+</body>
+</html>

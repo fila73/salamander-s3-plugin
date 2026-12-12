@@ -1,0 +1,93 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD>
+<meta name="GENERATOR" content="Microsoft&reg; HTML Help Workshop 4.1">
+<!-- Sitemap 1.0 -->
+</HEAD>
+<BODY>
+<OBJECT type="text/site properties">
+</OBJECT>
+<UL>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Adresování ve stylu cesty">
+		<param name="Local" value="hh\pages\connecting.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="AWS profil">
+		<param name="Local" value="hh\pages\connecting.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Backblaze B2">
+		<param name="Local" value="hh\pages\s3_compatible.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Bucket">
+		<param name="Local" value="hh\pages\browsing.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Chyby">
+		<param name="Local" value="hh\pages\troubleshooting.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Dialog Pøipojení">
+		<param name="Local" value="hh\pages\connecting.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Endpoint">
+		<param name="Local" value="hh\pages\s3_compatible.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Mazání">
+		<param name="Local" value="hh\pages\browsing.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="MinIO">
+		<param name="Local" value="hh\pages\s3_compatible.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Nahrání a stažení">
+		<param name="Local" value="hh\pages\browsing.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Politika IAM">
+		<param name="Local" value="hh\pages\aws_credentials.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Pøejmenování">
+		<param name="Local" value="hh\pages\browsing.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Pøihlašovací údaje">
+		<param name="Local" value="hh\pages\aws_credentials.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Pøístupový klíè">
+		<param name="Local" value="hh\pages\aws_credentials.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Region">
+		<param name="Local" value="hh\pages\connecting.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Øešení potíží">
+		<param name="Local" value="hh\pages\troubleshooting.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Tajný pøístupový klíè">
+		<param name="Local" value="hh\pages\aws_credentials.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Token relace">
+		<param name="Local" value="hh\pages\troubleshooting.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Uložené relace">
+		<param name="Local" value="hh\pages\configuration.htm">
+	</OBJECT>
+	<LI> <OBJECT type="text/sitemap">
+		<param name="Name" value="Wasabi">
+		<param name="Local" value="hh\pages\s3_compatible.htm">
+	</OBJECT>
+</UL>
+</BODY>
+</HTML>

@@ -1,0 +1,36 @@
+[OPTIONS]
+Auto Index=Yes
+Compatibility=1.1 or later
+Compiled file=s3.chm
+Contents file=s3.hhc
+Default Window=main
+Default topic=hh\pages\introduction.htm
+Display compile progress=No
+Full-text search=Yes
+Index file=s3.hhk
+Language=0x405 Czech
+Title=Nápovìda pluginu Amazon S3
+
+[WINDOWS]
+main="Nápovìda pluginu Amazon S3","s3.hhc","s3.hhk","hh\pages\introduction.htm","hh\pages\introduction.htm",,,,,0x23520,200,0x180e,[0,0,800,600],,,,,,,0
+
+[FILES]
+hh\salamander_help.css
+hh\salamander_help_shared.css
+hh\s3_help.css
+hh\pages\introduction.htm
+hh\pages\connecting.htm
+hh\pages\aws_credentials.htm
+hh\pages\s3_compatible.htm
+hh\pages\browsing.htm
+hh\pages\configuration.htm
+hh\pages\troubleshooting.htm
+
+[ALIAS]
+IDD_CONNECT=hh\pages\connecting.htm
+
+[MAP]
+; IDD_CONNECT: keep in sync with src\lang\lang.rh (Connect dialog; opened by the Help button and F1)
+#define IDD_CONNECT 520
+
+[INFOTYPES]

@@ -10,3 +10,6 @@ build/
 .vs/
 .idea/
 *.user
+
+# compiled help (built by src/help/compile.bat into build/)
+src/help/*/*.chm

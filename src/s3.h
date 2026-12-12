@@ -52,6 +52,7 @@ char* LoadStr(int resID);
 #define MENUCMD_DISCONNECT_RIGHT 17
 #define MENUCMD_DISCONNECT_ACTIVE 18
 #define MENUCMD_CALCSIZE 21
+#define MENUCMD_HELP 22
 
 struct CFSData
 {

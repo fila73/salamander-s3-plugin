@@ -7,6 +7,9 @@
 #include <cstdio>
 #include <cstring>
 #include <algorithm>
+#include <vector>
+#include <wincrypt.h>
+#pragma comment(lib, "crypt32.lib")
 
 CS3Connection S3Conn;
 S3Profile S3ActiveProfile;
@@ -190,120 +193,233 @@ bool S3EnsureConnected(HWND parent)
     return true;
 }
 
-void S3LoadProfilesFromRegistry(HKEY rootKey)
+// Saved sessions live in the plugin's configuration key (Salamander's plugin key + S3_PROFILES_KEY) and are
+// read/written only through CSalamanderRegistryAbstract, so they follow Salamander's configuration storage
+// (Windows registry or the file-backed configuration).
+// Secrets are protected with Windows DPAPI (current Windows user, this machine) and stored as REG_BINARY
+// "Encrypted<name>"; older versions stored them as plaintext REG_SZ "<name>" (migrated on the next save).
+static const char* S3_PROFILES_KEY = "Software\\OpenSalamander\\S3\\Profiles";
+
+static bool S3DpapiEncrypt(const std::string& plain, std::vector<BYTE>& out)
 {
-    // Profile loading logic for saved sessions in Windows Registry
-    HKEY hKey = NULL;
-    if (RegOpenKeyExA(rootKey, "Software\\OpenSalamander\\S3\\Profiles", 0, KEY_READ, &hKey) == ERROR_SUCCESS)
-    {
-        DWORD count = 0;
-        DWORD type = REG_DWORD;
-        DWORD cbData = sizeof(count);
-        if (RegQueryValueExA(hKey, "Count", NULL, &type, (LPBYTE)&count, &cbData) == ERROR_SUCCESS)
-        {
-            S3SavedProfileCount = std::min((int)count, S3_MAX_PROFILES);
-            for (int i = 0; i < S3SavedProfileCount; ++i)
-            {
-                char subKeyName[32];
-                snprintf(subKeyName, sizeof(subKeyName), "Profile%d", i);
-                HKEY hSub = NULL;
-                if (RegOpenKeyExA(hKey, subKeyName, 0, KEY_READ, &hSub) == ERROR_SUCCESS)
-                {
-                    char buf[512];
-                    DWORD bufSize = sizeof(buf);
-
-                    bufSize = sizeof(buf);
-                    if (RegQueryValueExA(hSub, "Name", NULL, NULL, (LPBYTE)buf, &bufSize) == ERROR_SUCCESS)
-                        S3SavedProfiles[i].Name = buf;
-
-                    bufSize = sizeof(buf);
-                    if (RegQueryValueExA(hSub, "AccessKeyId", NULL, NULL, (LPBYTE)buf, &bufSize) == ERROR_SUCCESS)
-                        S3SavedProfiles[i].AccessKeyId = buf;
-
-                    bufSize = sizeof(buf);
-                    if (RegQueryValueExA(hSub, "SecretAccessKey", NULL, NULL, (LPBYTE)buf, &bufSize) == ERROR_SUCCESS)
-                        S3SavedProfiles[i].SecretAccessKey = buf;
-
-                    bufSize = sizeof(buf);
-                    if (RegQueryValueExA(hSub, "SessionToken", NULL, NULL, (LPBYTE)buf, &bufSize) == ERROR_SUCCESS)
-                        S3SavedProfiles[i].SessionToken = buf;
-
-                    bufSize = sizeof(buf);
-                    if (RegQueryValueExA(hSub, "Region", NULL, NULL, (LPBYTE)buf, &bufSize) == ERROR_SUCCESS)
-                        S3SavedProfiles[i].Region = buf;
-
-                    bufSize = sizeof(buf);
-                    if (RegQueryValueExA(hSub, "Endpoint", NULL, NULL, (LPBYTE)buf, &bufSize) == ERROR_SUCCESS)
-                        S3SavedProfiles[i].Endpoint = buf;
-
-                    bufSize = sizeof(buf);
-                    if (RegQueryValueExA(hSub, "InitialBucket", NULL, NULL, (LPBYTE)buf, &bufSize) == ERROR_SUCCESS)
-                        S3SavedProfiles[i].InitialBucket = buf;
-
-                    DWORD dwVal = 0;
-                    DWORD dwSize = sizeof(dwVal);
-                    if (RegQueryValueExA(hSub, "UseSSL", NULL, NULL, (LPBYTE)&dwVal, &dwSize) == ERROR_SUCCESS)
-                        S3SavedProfiles[i].UseSSL = (dwVal != 0);
-
-                    dwSize = sizeof(dwVal);
-                    if (RegQueryValueExA(hSub, "PathStyle", NULL, NULL, (LPBYTE)&dwVal, &dwSize) == ERROR_SUCCESS)
-                        S3SavedProfiles[i].PathStyle = (dwVal != 0);
-
-                    dwSize = sizeof(dwVal);
-                    if (RegQueryValueExA(hSub, "FromAwsCred", NULL, NULL, (LPBYTE)&dwVal, &dwSize) == ERROR_SUCCESS)
-                        S3SavedProfiles[i].FromAwsCredentials = (dwVal != 0);
-
-                    bufSize = sizeof(buf);
-                    if (RegQueryValueExA(hSub, "AwsProfileName", NULL, NULL, (LPBYTE)buf, &bufSize) == ERROR_SUCCESS)
-                        S3SavedProfiles[i].AwsProfileName = buf;
-
-                    RegCloseKey(hSub);
-                }
-            }
-        }
-        RegCloseKey(hKey);
-    }
+    if (plain.empty())
+        return false;
+    DATA_BLOB in{};
+    in.pbData = (BYTE*)plain.data();
+    in.cbData = (DWORD)plain.length();
+    DATA_BLOB res{};
+    if (!CryptProtectData(&in, L"S3 plugin secret", NULL, NULL, NULL, CRYPTPROTECT_UI_FORBIDDEN, &res))
+        return false;
+    out.assign(res.pbData, res.pbData + res.cbData);
+    LocalFree(res.pbData);
+    return true;
 }
 
-void S3SaveProfilesToRegistry(HKEY rootKey)
+static bool S3DpapiDecrypt(const BYTE* data, DWORD size, std::string& out)
 {
-    HKEY hKey = NULL;
-    if (RegCreateKeyExA(rootKey, "Software\\OpenSalamander\\S3\\Profiles", 0, NULL, 0, KEY_WRITE, NULL, &hKey, NULL) == ERROR_SUCCESS)
-    {
-        DWORD count = (DWORD)S3SavedProfileCount;
-        RegSetValueExA(hKey, "Count", 0, REG_DWORD, (const BYTE*)&count, sizeof(count));
+    if (data == NULL || size == 0)
+        return false;
+    DATA_BLOB in{};
+    in.pbData = const_cast<BYTE*>(data);
+    in.cbData = size;
+    DATA_BLOB res{};
+    if (!CryptUnprotectData(&in, NULL, NULL, NULL, NULL, CRYPTPROTECT_UI_FORBIDDEN, &res))
+        return false;
+    out.assign((const char*)res.pbData, res.cbData);
+    SecureZeroMemory(res.pbData, res.cbData);
+    LocalFree(res.pbData);
+    return true;
+}
 
-        for (int i = 0; i < S3SavedProfileCount; ++i)
+// Reads a REG_SZ value of any length; returns false if it is missing or has another type.
+static bool S3RegReadString(CSalamanderRegistryAbstract* reg, HKEY key, const char* name, std::string& out)
+{
+    DWORD size = 0;
+    if (!reg->GetSize(key, name, REG_SZ, size) || size == 0 || size > 64 * 1024)
+        return false;
+    std::vector<char> buf(size + 1, 0); // +1: guaranteed terminator even if the stored value has none
+    if (!reg->GetValue(key, name, REG_SZ, buf.data(), size))
+        return false;
+    buf[size] = 0;
+    out = buf.data();
+    SecureZeroMemory(buf.data(), buf.size());
+    return true;
+}
+
+static void S3RegReadBool(CSalamanderRegistryAbstract* reg, HKEY key, const char* name, bool& out)
+{
+    DWORD val = 0;
+    if (reg->GetValue(key, name, REG_DWORD, &val, sizeof(val)))
+        out = (val != 0);
+}
+
+// Reads the DPAPI blob "Encrypted<name>"; falls back to the legacy plaintext value "<name>".
+// 'unreadable' is set when a blob exists but cannot be decrypted (another Windows user or machine):
+// the raw blob is then kept in 'blob' and written back unchanged on save (see S3WriteSecret).
+static void S3ReadSecret(CSalamanderRegistryAbstract* reg, HKEY hSub, const char* name, std::string& out, bool& unreadable,
+                         std::vector<unsigned char>& keptBlob)
+{
+    out.clear();
+    unreadable = false;
+    keptBlob.clear();
+    std::string encName = std::string("Encrypted") + name;
+    DWORD size = 0;
+    if (reg->GetSize(hSub, encName.c_str(), REG_BINARY, size) && size > 0 && size <= 64 * 1024)
+    {
+        std::vector<BYTE> blob(size);
+        if (reg->GetValue(hSub, encName.c_str(), REG_BINARY, blob.data(), size))
         {
+            if (S3DpapiDecrypt(blob.data(), size, out))
+                return;
+            keptBlob.assign(blob.begin(), blob.end());
+        }
+        out.clear();
+        unreadable = true;
+        return;
+    }
+    S3RegReadString(reg, hSub, name, out);
+}
+
+// Writes the secret as a DPAPI blob. Rules:
+// - 'keepStored' (the stored blob could not be decrypted and the user entered nothing new): write the kept raw
+//   blob back unchanged (the profile may have moved to another ProfileN key);
+// - empty value: remove both the blob and the legacy plaintext value;
+// - otherwise the legacy plaintext value is deleted only after the blob was written successfully, and a failed
+//   encryption or write keeps whatever is stored. Returns false if the value could not be stored.
+static bool S3WriteSecret(CSalamanderRegistryAbstract* reg, HKEY hSub, const char* name, const std::string& value, bool keepStored,
+                          const std::vector<unsigned char>& keptBlob)
+{
+    std::string encName = std::string("Encrypted") + name;
+    if (keepStored && value.empty())
+    {
+        if (keptBlob.empty())
+            return true; // blob could not even be read: leave whatever is stored
+        reg->DeleteValue(hSub, name);
+        return reg->SetValue(hSub, encName.c_str(), REG_BINARY, keptBlob.data(), (DWORD)keptBlob.size()) != FALSE;
+    }
+    if (value.empty())
+    {
+        reg->DeleteValue(hSub, encName.c_str());
+        reg->DeleteValue(hSub, name);
+        return true;
+    }
+    std::vector<BYTE> blob;
+    if (!S3DpapiEncrypt(value, blob))
+        return false;
+    if (!reg->SetValue(hSub, encName.c_str(), REG_BINARY, blob.data(), (DWORD)blob.size()))
+        return false;
+    reg->DeleteValue(hSub, name); // drop the legacy plaintext value only after the blob is stored
+    return true;
+}
+
+void S3LoadProfilesFromRegistry(HKEY rootKey, CSalamanderRegistryAbstract* reg)
+{
+    S3SavedProfileCount = 0;
+    if (rootKey == NULL || reg == NULL)
+        return;
+    HKEY hKey = NULL;
+    if (!reg->OpenKey(rootKey, S3_PROFILES_KEY, hKey))
+        return;
+    DWORD count = 0;
+    if (reg->GetValue(hKey, "Count", REG_DWORD, &count, sizeof(count)))
+    {
+        int n = (int)std::min<DWORD>(count, (DWORD)S3_MAX_PROFILES);
+        for (int i = 0; i < n; ++i)
+        {
+            S3Profile& p = S3SavedProfiles[i];
+            p = S3Profile();
             char subKeyName[32];
             snprintf(subKeyName, sizeof(subKeyName), "Profile%d", i);
             HKEY hSub = NULL;
-            if (RegCreateKeyExA(hKey, subKeyName, 0, NULL, 0, KEY_WRITE, NULL, &hSub, NULL) == ERROR_SUCCESS)
+            if (reg->OpenKey(hKey, subKeyName, hSub))
             {
-                RegSetValueExA(hSub, "Name", 0, REG_SZ, (const BYTE*)S3SavedProfiles[i].Name.c_str(), (DWORD)S3SavedProfiles[i].Name.length() + 1);
-                RegSetValueExA(hSub, "AccessKeyId", 0, REG_SZ, (const BYTE*)S3SavedProfiles[i].AccessKeyId.c_str(), (DWORD)S3SavedProfiles[i].AccessKeyId.length() + 1);
-                RegSetValueExA(hSub, "SecretAccessKey", 0, REG_SZ, (const BYTE*)S3SavedProfiles[i].SecretAccessKey.c_str(), (DWORD)S3SavedProfiles[i].SecretAccessKey.length() + 1);
-                RegSetValueExA(hSub, "SessionToken", 0, REG_SZ, (const BYTE*)S3SavedProfiles[i].SessionToken.c_str(), (DWORD)S3SavedProfiles[i].SessionToken.length() + 1);
-                RegSetValueExA(hSub, "Region", 0, REG_SZ, (const BYTE*)S3SavedProfiles[i].Region.c_str(), (DWORD)S3SavedProfiles[i].Region.length() + 1);
-                RegSetValueExA(hSub, "Endpoint", 0, REG_SZ, (const BYTE*)S3SavedProfiles[i].Endpoint.c_str(), (DWORD)S3SavedProfiles[i].Endpoint.length() + 1);
-                RegSetValueExA(hSub, "InitialBucket", 0, REG_SZ, (const BYTE*)S3SavedProfiles[i].InitialBucket.c_str(), (DWORD)S3SavedProfiles[i].InitialBucket.length() + 1);
-
-                DWORD dwVal = S3SavedProfiles[i].UseSSL ? 1 : 0;
-                RegSetValueExA(hSub, "UseSSL", 0, REG_DWORD, (const BYTE*)&dwVal, sizeof(dwVal));
-
-                dwVal = S3SavedProfiles[i].PathStyle ? 1 : 0;
-                RegSetValueExA(hSub, "PathStyle", 0, REG_DWORD, (const BYTE*)&dwVal, sizeof(dwVal));
-
-                dwVal = S3SavedProfiles[i].FromAwsCredentials ? 1 : 0;
-                RegSetValueExA(hSub, "FromAwsCred", 0, REG_DWORD, (const BYTE*)&dwVal, sizeof(dwVal));
-
-                RegSetValueExA(hSub, "AwsProfileName", 0, REG_SZ, (const BYTE*)S3SavedProfiles[i].AwsProfileName.c_str(), (DWORD)S3SavedProfiles[i].AwsProfileName.length() + 1);
-
-                RegCloseKey(hSub);
+                S3RegReadString(reg, hSub, "Name", p.Name);
+                S3RegReadString(reg, hSub, "AccessKeyId", p.AccessKeyId);
+                S3ReadSecret(reg, hSub, "SecretAccessKey", p.SecretAccessKey, p.SecretUnreadable, p.SecretBlob);
+                S3ReadSecret(reg, hSub, "SessionToken", p.SessionToken, p.TokenUnreadable, p.TokenBlob);
+                S3RegReadString(reg, hSub, "Region", p.Region);
+                S3RegReadString(reg, hSub, "Endpoint", p.Endpoint);
+                S3RegReadString(reg, hSub, "InitialBucket", p.InitialBucket);
+                S3RegReadString(reg, hSub, "InitialPath", p.InitialPath);
+                S3RegReadBool(reg, hSub, "UseSSL", p.UseSSL);
+                S3RegReadBool(reg, hSub, "PathStyle", p.PathStyle);
+                S3RegReadBool(reg, hSub, "FromAwsCred", p.FromAwsCredentials);
+                S3RegReadString(reg, hSub, "AwsProfileName", p.AwsProfileName);
+                reg->CloseKey(hSub);
             }
         }
-        RegCloseKey(hKey);
+        S3SavedProfileCount = n;
     }
+    reg->CloseKey(hKey);
+}
+
+bool S3SaveProfilesToRegistry(HKEY rootKey, CSalamanderRegistryAbstract* reg)
+{
+    if (rootKey == NULL || reg == NULL)
+        return false;
+    HKEY hKey = NULL;
+    if (!reg->CreateKey(rootKey, S3_PROFILES_KEY, hKey))
+        return false;
+    bool ok = true;
+    DWORD count = (DWORD)S3SavedProfileCount;
+    ok &= reg->SetValue(hKey, "Count", REG_DWORD, &count, sizeof(count)) != FALSE;
+
+    for (int i = 0; i < S3SavedProfileCount; ++i)
+    {
+        const S3Profile& p = S3SavedProfiles[i];
+        char subKeyName[32];
+        snprintf(subKeyName, sizeof(subKeyName), "Profile%d", i);
+        HKEY hSub = NULL;
+        if (!reg->CreateKey(hKey, subKeyName, hSub))
+        {
+            ok = false;
+            continue;
+        }
+        ok &= reg->SetValue(hSub, "Name", REG_SZ, p.Name.c_str(), (DWORD)-1) != FALSE;
+        ok &= reg->SetValue(hSub, "AccessKeyId", REG_SZ, p.AccessKeyId.c_str(), (DWORD)-1) != FALSE;
+        ok &= S3WriteSecret(reg, hSub, "SecretAccessKey", p.SecretAccessKey, p.SecretUnreadable, p.SecretBlob);
+        ok &= S3WriteSecret(reg, hSub, "SessionToken", p.SessionToken, p.TokenUnreadable, p.TokenBlob);
+        ok &= reg->SetValue(hSub, "Region", REG_SZ, p.Region.c_str(), (DWORD)-1) != FALSE;
+        ok &= reg->SetValue(hSub, "Endpoint", REG_SZ, p.Endpoint.c_str(), (DWORD)-1) != FALSE;
+        ok &= reg->SetValue(hSub, "InitialBucket", REG_SZ, p.InitialBucket.c_str(), (DWORD)-1) != FALSE;
+        ok &= reg->SetValue(hSub, "InitialPath", REG_SZ, p.InitialPath.c_str(), (DWORD)-1) != FALSE;
+        DWORD dwVal = p.UseSSL ? 1 : 0;
+        ok &= reg->SetValue(hSub, "UseSSL", REG_DWORD, &dwVal, sizeof(dwVal)) != FALSE;
+        dwVal = p.PathStyle ? 1 : 0;
+        ok &= reg->SetValue(hSub, "PathStyle", REG_DWORD, &dwVal, sizeof(dwVal)) != FALSE;
+        dwVal = p.FromAwsCredentials ? 1 : 0;
+        ok &= reg->SetValue(hSub, "FromAwsCred", REG_DWORD, &dwVal, sizeof(dwVal)) != FALSE;
+        ok &= reg->SetValue(hSub, "AwsProfileName", REG_SZ, p.AwsProfileName.c_str(), (DWORD)-1) != FALSE;
+        reg->CloseKey(hSub);
+    }
+    // Remove keys left over from deleted sessions (incl. their DPAPI blobs).
+    for (int i = S3SavedProfileCount; i < S3_MAX_PROFILES; ++i)
+    {
+        char subKeyName[32];
+        snprintf(subKeyName, sizeof(subKeyName), "Profile%d", i);
+        HKEY hOld = NULL;
+        if (reg->OpenKey(hKey, subKeyName, hOld))
+        {
+            reg->CloseKey(hOld);
+            ok &= reg->DeleteKey(hKey, subKeyName) != FALSE;
+        }
+    }
+    reg->CloseKey(hKey);
+    return ok;
+}
+
+static void WINAPI S3SaveProfilesCallback(BOOL load, HKEY regKey, CSalamanderRegistryAbstract* registry, void* param)
+{
+    if (!load && regKey != NULL)
+        *(bool*)param = S3SaveProfilesToRegistry(regKey, registry);
+}
+
+bool S3SaveProfilesNow()
+{
+    // Same key and registry object as SaveConfiguration: Salamander opens the plugin's private configuration key.
+    bool ok = false;
+    SalamanderGeneral->CallLoadOrSaveConfiguration(FALSE, S3SaveProfilesCallback, &ok);
+    return ok;
 }
 
 static std::wstring AnsiToWide(const std::string& str)

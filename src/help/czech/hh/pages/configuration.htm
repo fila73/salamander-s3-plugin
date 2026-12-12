@@ -1,0 +1,66 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="cs" lang="cs">
+<head>
+<title>Nastavení a uložené relace</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" type="text/css" href="../salamander_help.css" />
+<link rel="stylesheet" type="text/css" href="../salamander_help_shared.css" />
+<link rel="stylesheet" type="text/css" href="../s3_help.css" />
+</head>
+
+<body>
+<div id="help_page">
+<div class="header">Open Salamander: Pluginy: Amazon S3: Nastavení a uložené relace</div>
+<div class="page">
+<h1>Nastavení a uložené relace</h1>
+<p>Plugin nemá samostatný dialog nastavení; vše se nastavuje v
+<a href="connecting.htm">dialogu Připojení</a>. Příkaz <strong>Konfigurace</strong> ve Správci pluginů zobrazí jen okno O programu.</p>
+
+<h2>Uložené relace</h2>
+<ol>
+<li>Vyplňte stránku Připojení a klepněte na <strong>Uložit...</strong> (nebo na <strong>Uložit aktuální</strong> na stránce
+<strong>Uložené relace</strong>).</li>
+<li>Zadejte název relace. Navrhne se název relace načtené ve stránce Připojení, jinak jméno výchozího bucketu, nebo
+<code>S3-&lt;region&gt;</code>, pokud bucket není zadán. Pokud relace s tímto názvem už existuje, plugin se zeptá, zda ji
+přepsat. Ukládá se nejvýše 100 relací.</li>
+<li>Relaci použijete tak, že ve stromu vlevo otevřete stránku <strong>Uložené relace</strong>, na relaci dvakrát klepnete nebo ji
+vyberete a klepnete na <strong>Upravit</strong> (načte se do stránky Připojení) a klepnete na <strong>Připojit</strong>.</li>
+</ol>
+<p>Další tlačítka na stránce <strong>Uložené relace</strong>: <strong>Nový</strong> vyprázdní stránku Připojení,
+<strong>Přejmenovat</strong> změní název vybrané relace a <strong>Smazat</strong> po potvrzení odstraní vybranou relaci
+i s jejími zašifrovanými údaji.</p>
+<p>Uložená relace obsahuje ID přístupového klíče, tajný přístupový klíč, token relace (pokud je zadán), region, endpoint, výchozí
+bucket, výchozí cestu a volby HTTPS a stylu cesty. Relace se ukládají do konfigurace Open Salamanderu (konfigurace pluginu,
+větev <code>Software\OpenSalamander\S3\Profiles</code>). Pokud Open Salamander ukládá konfiguraci do registru Windows, změna se
+do něj zapíše hned; pokud ji ukládá do souboru, soubor se zapíše, až Open Salamander ukládá svou konfiguraci (například při
+ukončení).</p>
+<p>Tajný přístupový klíč a token relace se šifrují pomocí Windows DPAPI pro aktuálního uživatele Windows na tomto počítači;
+ostatní hodnoty se ukládají jako prostý text. Zašifrované údaje dokáže přečíst jen stejný uživatel Windows na stejném počítači:
+pokud konfiguraci přenesete k jinému uživateli nebo na jiný počítač, plugin vás při načtení takové relace upozorní a tajný klíč
+musíte zadat znovu. Uložená hodnota zůstane zachována, dokud neuložíte novou. Relace uložené staršími verzemi (tajný klíč jako
+prostý text) se zašifrují při příštím uložení konfigurace.</p>
+
+<h2>Profily AWS CLI</h2>
+<p>Profily se načítají ze souborů <code>%USERPROFILE%\.aws\credentials</code> a <code>%USERPROFILE%\.aws\config</code> při každém
+otevření dialogu Připojení nebo po klepnutí na <strong>Načíst</strong>. Umístění souborů přepisují proměnné prostředí
+<code>AWS_SHARED_CREDENTIALS_FILE</code> a <code>AWS_CONFIG_FILE</code>.</p>
+<pre>[default]
+aws_access_key_id = AKIA...
+aws_secret_access_key = ...
+region = eu-central-1</pre>
+
+<h2>Nápověda a jazyk</h2>
+<p>Jazyk dialogů pluginu se bere ze složky <code>lang</code> pluginu (<code>english.slg</code>, <code>czech.slg</code>)
+a nápověda se řídí stejným jazykem: s českými dialogy se otevře česká nápověda, s jiným jazykem anglická.
+Plugin hledá soubor <code>s3.chm</code> v tomto pořadí a otevře první nalezený:</p>
+<ol>
+<li><code>&lt;složka pluginu&gt;\help\&lt;jazyk&gt;\s3.chm</code> (například <code>plugins\s3\help\czech\s3.chm</code>),</li>
+<li><code>&lt;složka pluginu&gt;\help\english\s3.chm</code>,</li>
+<li><code>&lt;složka Salamanderu&gt;\help\&lt;jazyk&gt;\s3.chm</code>, potom <code>&lt;složka Salamanderu&gt;\help\english\s3.chm</code>.</li>
+</ol>
+<p>Pokud soubor nenajde, zobrazí zprávu se složkou, ve které nápovědu očekává.</p>
+</div>
+<div class="footer">&#169; 2026 Open Salamander Authors &amp; fila-73</div>
+</div>
+</body>
+</html>
